@@ -291,3 +291,13 @@ details.more-shots .strip{margin-top:12px}
 .legal ul.shot-grid{padding:0;margin-left:0}
 .legal .shot-grid li{margin:0;padding:0}
 .legal .shot-grid li::before{content:none}
+/* App Store badge */
+.status.live{color:#8ef0b0;background:rgba(60,220,130,.1);border:1px solid rgba(60,220,130,.32)}
+.store-badges{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:0 0 18px}
+.store-badge{display:inline-flex;line-height:0;border-radius:9px;transition:transform .15s,opacity .2s}
+.store-badge:hover{transform:translateY(-1px);opacity:.9}
+.store-badge:focus-visible{outline:3px solid var(--amber,#ffcf33);outline-offset:3px}
+.store-badge img{display:block;height:52px;width:auto}
+.store-soon{font:600 .9rem/1.3 var(--body);color:var(--dim)}
+.legal-store{margin:20px 0 0}
+@media (max-width:480px){.store-badge img{height:48px}}
