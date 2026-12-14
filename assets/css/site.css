@@ -301,3 +301,9 @@ details.more-shots .strip{margin-top:12px}
 .store-soon{font:600 .9rem/1.3 var(--body);color:var(--dim)}
 .legal-store{margin:20px 0 0}
 @media (max-width:480px){.store-badge img{height:48px}}
+
+/* Zesty Swap iOS-only launch poster and self-hosted trailer (2026-12-14) */
+.zesty-poster{margin:0 0 18px;max-width:240px}
+.zesty-poster img{display:block;width:100%;height:auto;border-radius:16px;border:1px solid var(--line);box-shadow:0 18px 40px -14px rgba(0,0,0,.8)}
+.video.local video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;display:block}
+.video.local::after{display:none}
