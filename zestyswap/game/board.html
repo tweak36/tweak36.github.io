@@ -11,8 +11,12 @@
     body { display:flex; flex-direction:column; align-items:center; font:600 14px system-ui; color:white }
     #root { display:flex; flex:1; min-height:0; width:min(100%,540px); user-select:none; -webkit-user-select:none }
     [data-testid="fruit-board"] { touch-action:none; cursor:pointer }
+    .fruit-cursor:focus-visible { outline:3px solid white; outline-offset:-4px; box-shadow:inset 0 0 0 6px #331349 }
     #notice { background:#ffdf82; color:#37134d; padding:5px; text-align:center }
     #loading { margin:auto; text-align:center; padding:16px }
+    [data-testid="game-sheet"] > div { max-height:100%; overflow-y:auto; overscroll-behavior:contain }
+    #break-status { position:fixed; inset:0; background:#240a3b99; color:white; text-align:center; padding-top:44vh; pointer-events:none; z-index:10000 }
+    #ad-result { position:fixed; top:5%; max-width:90%; margin:auto; background:#37134d; border:2px solid #ffdf82; border-radius:18px; color:white; padding:10px 16px; pointer-events:none; z-index:10001 }
     a { color:#ffdf82 }
     @media (max-height:579px) {
       body { overflow-y:auto }
@@ -22,6 +26,8 @@
 </head>
 <body>
   <div id="notice" role="status" hidden>Storage is blocked. Progress lasts only until you reload.</div>
+  <div id="break-status" role="status" hidden></div>
+  <div id="ad-result" role="status" hidden></div>
   <div id="root"><div id="loading" role="status">Loading the orchard…<noscript> Enable JavaScript to play.</noscript></div></div>
   <script>
     setTimeout(() => {
@@ -29,6 +35,6 @@
       if (loading) loading.innerHTML = 'Still loading? <a href="">Try again</a>';
     }, 12000);
   </script>
-  <script defer src="./game-ed0c0ffdb0b2fcbd.js"></script>
+  <script defer src="./game-bb7e0f027b812061.js"></script>
 </body>
 </html>
