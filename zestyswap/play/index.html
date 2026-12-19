@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Beat my Endless score! · Zesty Swap™</title>
+  <meta name="description" content="Match fruit across, down or diagonally. How high can you score in Endless? Play Zesty Swap free on iPhone and Android.">
+  <meta name="theme-color" content="#39134d">
+  <meta name="referrer" content="no-referrer">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Can you beat my Endless score?">
+  <meta property="og:description" content="Diagonals count in Zesty Swap™. Play free on iPhone and Android.">
+  <meta property="og:image" content="https://tweakfails.com/assets/zesty/icon.webp">
+  <meta property="og:url" content="https://tweakfails.com/zestyswap/play/">
+  <link rel="icon" href="/assets/zesty/icon.webp">
+  <style>
+    * { box-sizing: border-box }
+    body { margin:0; min-height:100vh; min-height:100svh; padding:24px 16px; display:grid; place-items:center;
+      color:#461a54; background:radial-gradient(ellipse at top,#8a3896,#411653 65%,#291035);
+      font-family:ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif; text-align:center }
+    main { width:min(100%, 480px); padding:0 clamp(16px,5vw,40px) 30px; margin-top:53px;
+      background:#fff4e3; border:4px solid #ffbd92; border-radius:34px; box-shadow:0 8px #c3356b,0 22px 50px #20072966 }
+    .lemon { margin-top:-56px; border-radius:26%; transform:rotate(-6deg); box-shadow:0 6px 0 #3711471c }
+    h1 { font-size:clamp(30px,7vw,46px); line-height:1.06; letter-spacing:-.04em; font-weight:950; margin:16px 0 }
+    sup { font-size:.42em; vertical-align:top; line-height:1.6 }
+    p { line-height:1.45; margin:10px auto 20px; max-width:32ch }
+    strong { color:#a32156; font-size:1.2em }
+    nav { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; align-items:center }
+    a { border-radius:10px; display:inline-flex }
+    a:focus-visible { outline:4px solid #b1235a; outline-offset:4px }
+    nav img { max-width:100%; height:auto }
+  </style>
+</head>
+<body>
+  <main>
+    <img class="lemon" src="/assets/zesty/icon.webp" width="110" height="110" alt="">
+    <h1>Zesty Swap<sup>™</sup></h1>
+    <strong>Can you beat my Endless score?</strong>
+    <p>Match fruit across, down or diagonally. Choose your store to play for free.</p>
+    <nav aria-label="Download Zesty Swap">
+      <a id="ios" href="https://apps.apple.com/us/app/zesty-swap/id6843197121"><img src="/assets/brand/download-on-the-app-store-badge.svg" width="156" height="52" alt="Download on the App Store"></a>
+      <a id="android" href="https://play.google.com/store/apps/details?id=com.jaduckworth.zestyswap"><img src="/assets/brand/get-it-on-google-play-badge.png" width="175" height="52" alt="Get it on Google Play"></a>
+    </nav>
+  </main>
+  <script>
+    // Only follow our two fixed store links. The buttons also work without JavaScript.
+    const ua = navigator.userAgent;
+    const iPadDesktop = /Macintosh/i.test(ua) && navigator.maxTouchPoints > 1;
+    if (/Android/i.test(ua)) {
+      location.replace(document.getElementById('android').href);
+    } else if (/iPhone|iPad|iPod/i.test(ua) || iPadDesktop) {
+      location.replace(document.getElementById('ios').href);
+    }
+  </script>
+</body>
+</html>
