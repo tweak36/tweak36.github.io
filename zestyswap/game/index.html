@@ -11,11 +11,14 @@
 <link rel="icon" href="/assets/zesty/icon.webp">
 <meta property="og:title" content="Play Zesty Swap™">
 <meta property="og:description" content="Diagonals count! Play 50 levels and Endless for free in your browser.">
-<meta property="og:image" content="https://tweakfails.com/assets/zesty/icon.webp">
+<meta property="og:image" content="https://tweakfails.com/assets/zesty/citrus/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Zesty Swap&trade; and the First Squeeze board at sunrise. Diagonals count!">
 <style>
 * { box-sizing:border-box }
 body { margin:0; color:#fff4e3; font:500 16px/1.5 ui-rounded,"Trebuchet MS",system-ui,sans-serif;
-  background:radial-gradient(ellipse at 22% 33%,#843686,transparent 57%),linear-gradient(145deg,#401769,#371451 64%,#210e39) }
+  background:linear-gradient(#240831A8,#2A0A36DA),url(./sunrise.jpg) center/cover fixed #371451 }
 main { position:relative; isolation:isolate; overflow:hidden; display:flex; justify-content:center; align-items:center;
   min-height:100vh; min-height:100dvh; gap:clamp(38px,7vw,128px); padding:22px }
 main:before,main:after { content:""; position:absolute; width:115%; height:55%; bottom:-31%; border-radius:50% 50% 0 0; background:#ad4d9530; transform:rotate(12deg); z-index:-1 }
@@ -27,7 +30,7 @@ a:hover { color:#ffde79 }
 .home { display:inline-flex; gap:8px; align-items:center; text-decoration:none; font-size:13px; font-weight:900; letter-spacing:.16em }
 .art { display:block; margin:clamp(10px,3vh,32px) auto 0; width:min(100%,36vh); overflow:visible }
 h1 { margin:0 auto 22px; line-height:0; transform:rotate(-4deg); filter:drop-shadow(0 5px #471049) }
-h1 svg { width:100% }
+h1 .wordmark { width:100% }
 h2 { font-size:clamp(24px,2.4vw,32px); color:#ffdf78; letter-spacing:-.03em; font-weight:900; margin:0 }
 p { max-width:36ch; margin:6px auto 14px; font-size:clamp(16px,1.24vw,19px); text-wrap:balance }
 small { display:block; color:#f3d4ee; font-size:14px; margin:8px auto }
@@ -41,42 +44,21 @@ iframe { display:block; border:0; width:clamp(365px,54vh,506px); height:clamp(59
   main { flex-direction:column-reverse; padding:0; gap:32px }
   iframe { width:min(100%,530px); height:100vh; height:100dvh; min-height:580px; border-radius:0 }
   aside { width:min(92%,410px); padding-bottom:36px }
-  .art,h1 { display:none }
+  .art { display:none }
+  h1 { width:min(80%,320px); margin:16px auto }
   h2 { margin-top:12px }
   nav { margin:16px auto }
 }
 @media (max-width:350px) { nav img { height:36px } }
+  body { background:linear-gradient(#240831A8,#2A0A36DA),url('./sunrise.jpg') center/cover fixed }
 </style>
 </head>
 <body>
 <main>
   <aside>
     <a class="home" href="/#zestyswap">← TWEAKFAILS&trade;</a>
-    <svg class="art" viewBox="0 0 320 160" aria-hidden="true">
-      <defs>
-        <clipPath id="icon"><rect x="96" y="10" width="128" height="128" rx="32"/></clipPath>
-        <radialGradient id="berry" cx=".35" cy=".2" r=".75"><stop stop-color="#ff8292"/><stop offset="1" stop-color="#eb174c"/></radialGradient>
-        <radialGradient id="orange" cx=".3" cy=".2" r=".8"><stop stop-color="#ffe47a"/><stop offset="1" stop-color="#ff8027"/></radialGradient>
-        <g id="smile" fill="#521846"><ellipse cx="-14" cy="0" rx="4" ry="6"/><ellipse cx="14" cy="0" rx="4" ry="6"/>
-          <path d="M-5 4Q0 12 5 4" stroke="#521846" stroke-width="3" fill="none" stroke-linecap="round"/>
-          <path d="M-24 6h4m40 0h4" stroke="#ffb1a9" stroke-width="5" stroke-linecap="round"/></g>
-        <path id="shine" d="M0-14Q2-1 12 0Q2 2 0 14Q-2 2-12 0Q-2-1 0-14" fill="#ffe682"/>
-      </defs>
-      <use href="#shine" transform="translate(74 32)"/><use href="#shine" transform="translate(263 43) scale(.7)"/>
-      <use href="#shine" transform="translate(300 83) scale(.54)"/><use href="#shine" transform="translate(19 120) scale(.7)"/>
-      <g transform="translate(82 100) rotate(-22)">
-        <path d="M0 48C-80 2-47-53 0-30C47-53 80 2 0 48Z" fill="url(#berry)" stroke="#ffdfc8" stroke-width="5"/>
-        <path d="M-27-21L-9-34L-18-45L0-39L11-51L14-37L30-35L11-26L6-14L-4-26Z" fill="#77d349" stroke="#3e9644" stroke-width="3" stroke-linejoin="round"/>
-        <path d="M-30-10l2 4m11 23 2 3m11 8 2 4m19-15-2 4m15-35-1 4" stroke="#ffe49e" stroke-width="4" stroke-linecap="round"/><use href="#smile"/>
-      </g>
-      <g transform="translate(237 94) rotate(20)">
-        <circle r="43" fill="url(#orange)" stroke="#ffe0bb" stroke-width="5"/>
-        <path d="M-4-40Q2-68 30-58Q22-34-4-40" fill="#79d854" stroke="#399642" stroke-width="3"/>
-        <path d="M-30-12q2-10 12-14" fill="none" stroke="#fff2b9" stroke-width="7" stroke-linecap="round"/><use href="#smile"/>
-      </g>
-      <image clip-path="url(#icon)" href="/assets/zesty/icon.webp" x="96" y="10" width="128" height="128" transform="rotate(-7 160 74)"/>
-    </svg>
-    <h1 aria-label="Zesty Swap™"><svg viewBox="0 0 311 58" aria-hidden="true"><path fill="none" stroke="#FFF2DF" stroke-width="8.5" stroke-linejoin="round" stroke-linecap="round" d="M8 12 Q20 10 34 11 Q24 25 8 39 Q23 38 34 39 M44 31 C45 22 52 18 58 22 C66 28 57 33 45 31 C44 39 52 43 59 37 M85 20 C79 17 71 19 71 25 C71 31 86 28 86 35 C85 42 75 43 70 39 M100 12 Q97 22 97 33 Q97 44 107 39 M91 22 L108 21 M116 22 C116 45 135 44 136 20 M136 20 C137 39 131 50 120 52"/><path fill="none" stroke="#FFAE97" stroke-width="8.5" stroke-linejoin="round" stroke-linecap="round" d="M176 13 C169 7 153 9 152 19 C152 29 177 23 177 35 C177 45 157 48 149 41 M186 22 C185 34 188 42 194 42 C198 42 201 32 201 27 C203 35 205 43 210 42 C215 41 218 32 218 20 M244 24 C237 16 225 22 225 33 C225 44 239 46 244 35 M245 21 Q243 35 248 42 M256 22 L255 53 M256 28 C261 18 277 17 279 29 C281 40 270 46 256 38"/><path fill="none" stroke="#FFF2DF" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" d="M287 10 H295 M291 10 V20 M298 20 V10 L302 15 L306 10 V20"/></svg></h1>
+    <img class="art" src="./mascot.png" alt="" style="width:min(49%,164px);height:auto;filter:drop-shadow(0 7px 4px #33092e88)">
+    <h1 aria-label="Zesty Swap™"><img class="wordmark" src="./orchard/wordmark.461be2e6b5a8d224e6b3631bba2ed95b.png" alt="Zesty Swap™"></h1>
     <h2>Diagonals count!</h2>
     <p>Drag a fruit or tap two neighbors to swap. Line up three or more across, down or diagonally.</p>
     <small>50 levels · Endless mode · Free to play</small>
@@ -86,7 +68,7 @@ iframe { display:block; border:0; width:clamp(365px,54vh,506px); height:clamp(59
     </nav>
     <small>Progress stays in this browser.</small>
   </aside>
-  <iframe title="Play Zesty Swap&trade;" src="./board.html" allow="web-share"></iframe>
+  <iframe title="Play Zesty Swap&trade;" src="./board.html?v=57c2e6ae60bd454a" allow="web-share"></iframe>
 </main>
 </body>
 </html>
