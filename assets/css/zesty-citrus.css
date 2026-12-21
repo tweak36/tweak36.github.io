@@ -43,3 +43,33 @@
   .zesty .main-shot:before { left:-26% }
   .zesty .main-shot:after { right:-27%; width:25% }
 }
+
+/* A direct route to the browser game above the studio banner. */
+.zesty-launch {
+  display:block; overflow:hidden; color:#fff8dd; text-decoration:none;
+  background:linear-gradient(100deg,#3509419c,transparent 39%,#300738c9 60%,#470d47a8),url(/zestyswap/game/sunrise.jpg) center 29%/cover #481143;
+  border-bottom:2px solid #ffbb61;
+}
+.zesty-launch:hover { color:#fff8dd }
+.zesty-launch:focus-visible { outline:4px solid white; outline-offset:-5px }
+.zesty-launch .wrap { display:flex; justify-content:space-between; align-items:center; gap:clamp(14px,2vw,30px); min-height:clamp(118px,12vw,158px) }
+.launch-logo { width:28%; flex:none; transform:rotate(-4deg); filter:drop-shadow(0 6px 6px #34133c88) }
+.launch-logo img,.launch-board img { width:100%; height:auto; display:block }
+.launch-board { position:relative; width:24%; flex:none; transform:rotate(8deg) }
+.launch-board img { position:absolute; top:0; transform:translateY(-54%); box-shadow:0 0 0 4px #ffcc76,0 0 0 8px #85356e,0 3px 26px 14px #2703316b }
+.launch-text { display:grid; gap:5px; text-shadow:0 2px 5px #300435; line-height:1.2 }
+.launch-text strong { color:white; font-size:clamp(18px,2vw,26px); letter-spacing:-.03em }
+.launch-text span { color:#fff1bb; font-size:clamp(14px,1.4vw,18px) }
+.launch-btn { flex:none; display:flex; align-items:center; justify-content:center; gap:6px; padding:0 clamp(16px,2vw,30px); min-height:50px; font-size:clamp(16px,1.6vw,21px); font-weight:800; border:2px solid #ffed98; border-radius:40px; background:linear-gradient(#ffe681,#ffac16); box-shadow:inset 0 2px #fff7ba,0 4px #c04b24,0 8px 14px #25042570; color:#3f0a3a }
+.zesty-launch:hover .launch-btn { filter:brightness(1.09); transform:translateY(-2px) }
+@media(max-width:900px) {
+  .launch-text { display:none }
+  .launch-logo { width:36% }
+  .launch-board { width:30% }
+}
+@media(max-width:580px) {
+  .zesty-launch .wrap { display:grid; grid-template-columns:54% 42%; grid-template-rows:auto auto; gap:12px 4%; padding:15px 16px 19px; min-height:140px }
+  .launch-logo { width:100%; max-width:232px; justify-self:center }
+  .launch-btn { grid-row:2; grid-column:1; min-height:42px; padding:0 18px; justify-self:center }
+  .launch-board { width:100%; grid-row:1/3; grid-column:2; transform:translateX(7%) rotate(7deg) }
+}
