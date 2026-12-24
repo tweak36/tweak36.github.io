@@ -28,7 +28,9 @@
       document.head.appendChild(script);
     },
     logEvent(name, params) {
-      if (enabled && (/^continue_/.test(name) || ['level_start', 'level_end', 'level_complete'].includes(name))) {
+      if (enabled && (/^continue_/.test(name) || ['level_start', 'level_end', 'level_complete', 'level_first_move', 'level_first_diagonal', 'level_goal_met',
+        'level_moves_exhausted', 'squeeze_view', 'squeeze_goal', 'squeeze_complete', 'star_basket_ready',
+        'star_basket_open', 'orchard_grown'].includes(name))) {
         tag('event', name, { ...params, send_to: id });
       }
     },

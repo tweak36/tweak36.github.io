@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex">
   <title>Zesty Swap™</title>
+  <meta name="application-version" content="1.0.14">
   <style>
     * { -webkit-tap-highlight-color:transparent }
     html,body { height:100%; margin:0; overflow:hidden; overscroll-behavior:none; background:#2a1745 }
@@ -12,6 +13,12 @@
     #root { display:flex; flex:1; min-height:0; width:min(100%,540px); user-select:none; -webkit-user-select:none }
     [data-testid="fruit-board"] { touch-action:none; cursor:pointer }
     .fruit-cursor:focus-visible { outline:3px solid white; outline-offset:-4px; box-shadow:inset 0 0 0 6px #331349 }
+    @keyframes drifting-lights {
+      from { opacity:.15; transform:translateY(6px) }
+      to { opacity:1; transform:translateY(-12px) }
+    }
+    [data-testid="orchard-light"] { animation:drifting-lights 3.4s ease-in-out alternate infinite }
+    @media (prefers-reduced-motion: reduce) { [data-testid="orchard-light"] { animation:none; display:none } }
     #notice { background:#ffdf82; color:#37134d; padding:5px; text-align:center }
     #loading { margin:auto; text-align:center; padding:16px }
     [data-testid="game-sheet"] > div { max-height:100%; overflow-y:auto; overscroll-behavior:contain }
@@ -23,7 +30,7 @@
       #root { min-height:580px }
     }
   </style>
-<script src="./website-analytics.js"></script>
+<script src="./website-analytics.js?v=1014"></script>
 </head>
 <body>
   <div id="notice" role="status" hidden>Storage is blocked. Progress lasts only until you reload.</div>
@@ -36,6 +43,6 @@
       if (loading) loading.innerHTML = 'Still loading? <a href="">Try again</a>';
     }, 12000);
   </script>
-  <script defer src="./game-1f1503f9320f6744.js"></script>
+  <script defer src="./game-1387e7f015e1df1c.js"></script>
 </body>
 </html>
