@@ -164,91 +164,151 @@ if (document.body.classList.contains('boards')) {
   }));
   return;
 }
+// Fetch the selected sound while the game bundle boots. The initial play()
+// still happens inside the tap so mobile browsers can authorize playback.
+const short=new URLSearchParams(location.search).get('cut')==='short';
+const src='./story/'+(short?'short':'orchard')+'.wav';
+function preload(){
+  const audio=new Audio();
+  audio.preload='auto';
+  audio.src=src;
+  return audio;
+}
+let warm=preload();
 window.runOrchardStory=(el,sound,finish)=>{
-  const short=new URLSearchParams(location.search).get('cut')==='short';
   const timeline=short?quick:times, duration=timeline[6];
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   el.innerHTML='<canvas aria-hidden="true"></canvas><div class="film-nav"><button class="audio"></button><button class="skip">Skip ›</button></div>'+
-    '<div class="film-start"><img alt="Zesty Swap" src="'+art.wordmark.src+'"><h1>Save the Orchard</h1><button class="go">▶ Play story</button><small></small></div>'+
+    '<div class="film-start"><img alt="Zesty Swap" src="'+art.wordmark.src+'"><h1>Save the Orchard</h1><button class="go">▶ Play story</button><small aria-live="polite"></small></div>'+
     '<div class="film-line" aria-live="polite" hidden></div><div class="film-time"></div>';
   const get=s=>el.querySelector(s), canvas=get('canvas'), line=get('.film-line'), meter=get('.film-time'), launch=get('.film-start');
-  const track=new Audio('./story/'+(short?'short':'orchard')+'.wav');
-  track.preload='auto';
-  track.muted=!sound;
-  let alive=true,playing=false,frame=0,last=-1,previous=-1,origin=0,pausedAt=0,failed=false;
-  function volume(){
-    get('.audio').textContent=track.muted?'Sound off':'Sound on';
-    get('.audio').setAttribute('aria-pressed',String(!track.muted));
-    get('small').textContent=duration+' seconds · Tap to advance';
+  const track=warm||preload();
+  warm=null;
+  const go=get('.go'),audioButton=get('.audio'),note=get('small');
+  let alive=true, started=false, artworkReady=false, frame=0,last=-1,previous=-1;
+  let audible=sound, position=0, silentOrigin=0, lastMove=0, request=0, blocked=false;
+  function controls(){
+    audioButton.textContent=audible?'Sound on':'Sound off';
+    audioButton.setAttribute('aria-pressed',String(audible));
+    go.disabled=!artworkReady || (started && !blocked);
+    go.textContent=!artworkReady?'Loading orchard…':blocked?'Retry sound':started?'Loading sound…':'▶ Play story';
+    note.textContent=blocked?'Tap Sound off to continue silently.':started?'Sound off plays immediately.':duration+' seconds · Tap to advance';
+  }
+  function stopAudio(){
+    ++request;
+    track.pause();
+  }
+  function unavailable(){
+    if(!alive || !audible || !started || document.hidden || blocked)return;
+    stopAudio();
+    blocked=true;
+    launch.hidden=false;
+    controls();
   }
   function playAudio(){
-    track.play().catch(()=>{ if(alive && !document.hidden){failed=true;get('.audio').textContent='Retry sound';} });
+    const id=++request;
+    blocked=false;
+    lastMove=performance.now();
+    controls();
+    // Preserve the frame on retry, returning from background, or unmuting.
+    if(track.error)track.load();
+    try{
+      if(position>0 || track.currentTime>0)track.currentTime=position;
+      track.play().catch(()=>{if(id===request)unavailable();});
+    }catch{unavailable();}
   }
   function resize(){
     const w=Math.max(1,el.clientWidth),h=Math.max(1,el.clientHeight);
     canvas.width=Math.min(840,Math.round(w*Math.min(2,devicePixelRatio)));
     canvas.height=Math.max(1,Math.round(canvas.width*h/w));
-    previous=-1;
-    if(!playing)draw(canvas,1.15);
+    last=-1;
+    if(!started || !launch.hidden)draw(canvas,1.15);
   }
   function end(){
     if(!alive)return;
-    const enabled=!track.muted;
-    clean();finish(enabled);
+    clean();finish(audible);
   }
-  function animate(now){
-    if(!alive || document.hidden)return;
-    const t=Math.max(0,(now-origin)/1000);
-    if(t>=duration){end();return;}
-    const i=timeline.reduce((n,start,j)=>t>=start?j:n,0);
-    const pos=times[i]+(times[i+1]-times[i])*(t-timeline[i])/(timeline[i+1]-timeline[i]);
-    if(previous!==i || (!reduced && now-last>31)){
-      if(previous!==i){
-        line.textContent=captions[i];line.hidden=!i;
-        el.dataset.scene=String(i+1);
+  function tick(now){
+    if(!alive || document.hidden || blocked)return;
+    if(audible){
+      if(track.ended)return end();
+      // The play promise can resolve while a device is still buffering.
+      // Only advance captions and motion when the actual audio clock moves.
+      if(!track.paused && !track.seeking && track.readyState>=2 && track.currentTime>position){
+        position=track.currentTime;
+        lastMove=now;
+      }else if(now-lastMove>12000){unavailable();return;}
+    }else position=Math.max(0,(now-silentOrigin)/1000);
+    if(position>=duration)return end();
+    if(position>0 && (!audible || lastMove===now || launch.hidden)){
+      if(!launch.hidden){
+        launch.hidden=true;
+        get('.skip').focus({preventScroll:true});
       }
-      draw(canvas,reduced?frames[i][1]:pos);
-      meter.style.transform='scaleX('+(reduced?(i+1)/6:t/duration)+')';
-      last=now;previous=i;
+      const i=timeline.reduce((n,start,j)=>position>=start?j:n,0);
+      if(previous!==i || last<0 || (!reduced && now-last>31)){
+        const pos=times[i]+(times[i+1]-times[i])*(position-timeline[i])/(timeline[i+1]-timeline[i]);
+        if(previous!==i){
+          line.textContent=captions[i];line.hidden=!i;
+          el.dataset.scene=String(i+1);
+        }
+        draw(canvas,reduced?frames[i][1]:pos);
+        meter.style.transform='scaleX('+(reduced?(i+1)/6:position/duration)+')';
+        last=now;previous=i;
+      }
     }
-    frame=requestAnimationFrame(animate);
+    frame=requestAnimationFrame(tick);
+  }
+  function resume(){
+    cancelAnimationFrame(frame);
+    if(audible)playAudio();
+    else{
+      stopAudio();blocked=false;
+      silentOrigin=performance.now()-position*1000;
+    }
+    frame=requestAnimationFrame(tick);
   }
   function start(){
-    if(playing||!alive)return;
-    playing=true;launch.hidden=true;origin=performance.now();
-    playAudio();frame=requestAnimationFrame(animate);
-    get('.skip').focus({preventScroll:true});
+    if(!alive || !artworkReady || (started && !blocked))return;
+    started=true;resume();
   }
   function advance(){
-    if(!playing||previous<0)return;
+    if(!started || previous<0 || blocked || !launch.hidden)return;
     const next=timeline[previous+1];
     if(next>=duration)return end();
-    origin=performance.now()-next*1000;
-    if(track.readyState)track.currentTime=next;
+    if(audible){
+      if(track.seeking)return;
+      try{track.currentTime=next;lastMove=performance.now();}catch{unavailable();}
+    }else silentOrigin=performance.now()-next*1000;
   }
   function visibility(){
-    if(!playing || !alive)return;
-    if(document.hidden){pausedAt=performance.now();cancelAnimationFrame(frame);track.pause();}
-    else if(pausedAt){origin+=performance.now()-pausedAt;pausedAt=0;playAudio();frame=requestAnimationFrame(animate);}
+    if(!started || !alive || blocked)return;
+    if(document.hidden){cancelAnimationFrame(frame);stopAudio();}
+    else resume();
   }
   function key(e){
     if(e.key==='Escape')end();
     else if(e.key==='ArrowRight')advance();
   }
   function clean(){
-    alive=false;cancelAnimationFrame(frame);track.pause();
+    alive=false;cancelAnimationFrame(frame);stopAudio();
+    track.onerror=null;
+    track.removeAttribute('src');track.load();
     window.removeEventListener('resize',resize);document.removeEventListener('visibilitychange',visibility);
     window.removeEventListener('keydown',key);el.replaceChildren();
   }
-  get('.skip').onclick=end;get('.go').onclick=start;canvas.onclick=advance;
-  get('.audio').onclick=()=>{
-    track.muted=failed?false:!track.muted;failed=false;volume();
-    if(playing&&!track.muted&&track.paused)playAudio();
+  get('.skip').onclick=end;go.onclick=start;canvas.onclick=advance;
+  audioButton.onclick=()=>{
+    audible=!audible;
+    if(started)resume();
+    controls();
   };
+  track.onerror=unavailable;
   window.addEventListener('keydown',key);
   window.addEventListener('resize',resize);
   document.addEventListener('visibilitychange',visibility);
-  volume();resize();ready.then(()=>{if(alive){resize();if(!playing)draw(canvas,1.15);}});
+  controls();resize();
+  ready.then(()=>{if(alive){artworkReady=true;resize();controls();}});
   return clean;
 };
 })();
