@@ -43,13 +43,15 @@
 <article class="legal" id="content">
 
 <h1>Zesty Swap&trade; Open-Source Licenses</h1>
-<p><em>Last updated: December 4, 2026</em></p>
+<p><em>Last updated December 27, 2026</em></p>
 <p>Zesty Swap&trade; is a TWEAKFAILS LLC game. All fruit art, the app icon and every sound effect are original works made by TWEAKFAILS, and the game uses no third-party fonts or music. It is built with the open-source software below. Each package keeps its own copyright and license.</p>
+<p>Mobile version 1.0.15 uses Firebase for optional gameplay analytics and RevenueCat for purchases. The <a href="/zestyswap/privacy.html">privacy policy</a> explains the data each service handles. Advertising components listed under earlier releases apply only to mobile versions through 1.0.13.</p>
 <h2>JavaScript packages in the app</h2>
 <div style="overflow-x:auto"><table>
 <thead><tr><th>Package</th><th>Version</th><th>License</th><th>Copyright</th></tr></thead>
 <tbody>
-<tr><td>@iabtcf/core</td><td>1.5.6</td><td>Apache-2.0</td><td>Copyright (c) IAB Technology Laboratory, Inc.</td></tr>
+<tr><td>@react-native-firebase/app</td><td>26.4.2</td><td>Apache-2.0</td><td>Copyright (c) 2016-present Invertase Limited &lt;oss@invertase.io&gt;</td></tr>
+<tr><td>@react-native-firebase/analytics</td><td>26.4.2</td><td>Apache-2.0</td><td>Copyright (c) 2016-present Invertase Limited &lt;oss@invertase.io&gt; &amp; Contributors</td></tr>
 <tr><td>@react-native-async-storage/async-storage</td><td>2.2.0</td><td>MIT</td><td>Copyright (c) 2015-present, Facebook, Inc.</td></tr>
 <tr><td>@react-native/assets-registry</td><td>0.86.3</td><td>MIT</td><td>Copyright (c) Meta Platforms, Inc. and affiliates.</td></tr>
 <tr><td>@react-native/js-polyfills</td><td>0.86.3</td><td>MIT</td><td>Copyright (c) Meta Platforms, Inc. and affiliates.</td></tr>
@@ -69,7 +71,6 @@
 <tr><td>expo-haptics</td><td>57.0.3</td><td>MIT</td><td>Copyright (c) 2015-present 650 Industries, Inc. (aka Expo)</td></tr>
 <tr><td>expo-modules-core</td><td>57.0.22</td><td>MIT</td><td>Copyright (c) 2015-present 650 Industries, Inc. (aka Expo)</td></tr>
 <tr><td>expo-status-bar</td><td>57.0.1</td><td>MIT</td><td>Copyright (c) 2015-present 650 Industries, Inc. (aka Expo)</td></tr>
-<tr><td>expo-tracking-transparency</td><td>57.0.2</td><td>MIT</td><td>Copyright (c) 2015-present 650 Industries, Inc. (aka Expo)</td></tr>
 <tr><td>flow-enums-runtime</td><td>0.0.6</td><td>MIT</td><td>Copyright (c) Facebook, Inc. and its affiliates.</td></tr>
 <tr><td>invariant</td><td>2.2.4</td><td>MIT</td><td>Copyright (c) 2013-present, Facebook, Inc.</td></tr>
 <tr><td>memoize-one</td><td>5.2.1</td><td>MIT</td><td>Copyright (c) 2019 Alexander Reardon</td></tr>
@@ -77,7 +78,6 @@
 <tr><td>promise</td><td>8.3.0</td><td>MIT</td><td>Copyright (c) 2014 Forbes Lindesay</td></tr>
 <tr><td>react</td><td>19.2.3</td><td>MIT</td><td>Copyright (c) Meta Platforms, Inc. and affiliates.</td></tr>
 <tr><td>react-native</td><td>0.86.3</td><td>MIT</td><td>Copyright (c) Meta Platforms, Inc. and affiliates.</td></tr>
-<tr><td>react-native-google-mobile-ads</td><td>17.2.0</td><td>Apache-2.0</td><td>Copyright (c) 2021-present Invertase Limited &lt;oss@invertase.io&gt;</td></tr>
 <tr><td>react-native-purchases</td><td>10.12.2</td><td>MIT</td><td>Copyright (c) 2023 RevenueCat</td></tr>
 <tr><td>react-native-safe-area-context</td><td>5.7.0</td><td>MIT</td><td>Copyright (c) 2019 Th3rd Wave</td></tr>
 <tr><td>react-native-svg</td><td>15.15.4</td><td>MIT</td><td>Copyright (c) [2015-2016] [Horcrux]</td></tr>
@@ -93,6 +93,14 @@
 <ul>
 <li>Hermes JavaScript engine and the React Native runtime (MIT License, Meta Platforms, Inc. and affiliates). React Native&#x27;s native layer also includes Folly (Apache License 2.0), glog and double-conversion (BSD-3-Clause), fmt (MIT) and Boost (Boost Software License), each under its authors&#x27; copyright.</li>
 <li>RevenueCat Purchases SDK for iOS and Android (MIT License, RevenueCat, Inc.).</li>
+<li>Google Analytics for Firebase. See the <a href="https://firebase.google.com/terms">Firebase terms</a>.</li>
+</ul>
+<h2>Earlier releases through 1.0.13</h2>
+<p>These notices are retained for players using earlier versions. Mobile versions 1.0.14 and 1.0.15 do not include these advertising and tracking components.</p>
+<ul>
+<li>@iabtcf/core 1.5.6 (Apache-2.0). Copyright (c) IAB Technology Laboratory, Inc.</li>
+<li>expo-tracking-transparency 57.0.2 (MIT). Copyright (c) 2015-present 650 Industries, Inc. (aka Expo)</li>
+<li>react-native-google-mobile-ads 17.2.0 (Apache-2.0). Copyright (c) 2021-present Invertase Limited &lt;oss@invertase.io&gt;</li>
 <li>Google Mobile Ads SDK and Google User Messaging Platform: provided by Google under Google&#x27;s own terms and not distributed under an open-source license.</li>
 </ul>
 <h2>MIT License</h2>
@@ -108,7 +116,7 @@ THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRES
 
 THE SOFTWARE IS PROVIDED &quot;AS IS&quot; AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.</pre>
 <h2>Apache License 2.0</h2>
-<p>Applies to react-native-google-mobile-ads (Copyright (c) 2021-present Invertase Limited, &lt;oss@invertase.io&gt;), @iabtcf/core (Copyright (c) IAB Technology Laboratory, Inc.) and Folly. Full text:</p>
+<p>Applies to @react-native-firebase/app, @react-native-firebase/analytics and Folly, and to react-native-google-mobile-ads and @iabtcf/core in earlier versions.</p>
 <pre style="white-space:pre-wrap">Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
