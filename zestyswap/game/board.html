@@ -27,7 +27,147 @@
       #root { min-height:580px }
     }
   </style>
-<script src="./website-analytics.js?v=1017"></script>
+<style>.zs-world,.zs-studio {position:absolute;inset:0;overflow:hidden;pointer-events:none;background:#270d40}
+.zs-earned {position:absolute;inset:0;pointer-events:none}
+.zs-earned.still .zs-friend {animation:none}
+@media(prefers-reduced-motion:reduce){.zs-earned .zs-friend{animation:none}}
+.zs-paint {position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
+.zs-play .zs-paint {object-fit:cover;opacity:.84}
+.zs-friend {position:absolute;width:19%;right:2%;bottom:14%;filter:drop-shadow(0 6px 3px #380e4499);animation:zs-float 3s ease-in-out infinite alternate}
+.zs-gallery .zs-paint {height:87%;object-fit:cover;object-position:50% 45%}
+.zs-gallery .zs-friend {width:clamp(102px,33%,172px);bottom:44%;right:50%;margin-right:calc(clamp(102px,33%,172px) / -2)}
+.zs-studio {pointer-events:auto;max-width:540px;margin:auto;color:white;display:flex;align-items:stretch;flex-direction:column;text-align:center;font-family:ui-rounded,'Trebuchet MS',system-ui,sans-serif;font-weight:900;isolation:isolate}
+.zs-studio * {box-sizing:border-box}
+.zs-studio .zs-world {z-index:-2}
+.zs-studio button {cursor:pointer;color:inherit;font:inherit;border:2px solid #da93f7;border-radius:30px;background:linear-gradient(#bc72df,#6e298c 55%,#461955);box-shadow:0 3px 0 #310c42,inset 0 2px 2px #ffffff73;touch-action:manipulation;padding:0}
+.zs-studio button:active {transform:translateY(2px)}
+.zs-studio button:focus-visible {outline:3px solid #8cffe5;outline-offset:2px}
+.zs-top,.zs-tour {display:flex;justify-content:space-between;align-items:center;padding:12px 4%}
+.zs-top {background:linear-gradient(#210534ec,transparent);text-shadow:0 2px 4px #270536,0 1px 8px #270536}
+.zs-top strong,.zs-tray strong {display:block;font-size:clamp(20px,6.4vw,30px);line-height:1.16;letter-spacing:-.6px}
+.zs-top small {color:#ffec98;font-size:11px;letter-spacing:2px}
+.zs-top button,.zs-tour button {width:44px;height:44px;line-height:34px;font-size:29px}
+.zs-top button:first-child {font-size:17px}
+.zs-tour {flex:1;position:relative;min-height:72px}
+.zs-tour button {font-size:38px;background:#2a094dbd;border-color:#ffe59f}
+.zs-tour .zs-view {position:absolute;right:4%;bottom:0;font-size:25px}
+.zs-tray {padding:10px 0 max(11px,env(safe-area-inset-bottom));position:relative;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:clamp(4px,1vh,12px);background:linear-gradient(transparent,#37134bf9 24%,#270839 100%)}
+.zs-tray:before {content:'';position:absolute;inset:-44px 0 0;background:linear-gradient(transparent,#290b39c9 20%,#43104e 50%,#200830);z-index:-1;pointer-events:none}
+.zs-tray>div:first-child {text-shadow:0 2px 4px #21022d}
+.zs-tray span {display:block;font-size:14px;color:#ffe9a4;margin-top:3px}
+.zs-tabs {display:flex;background:#250732db;border-radius:26px;width:92%;padding:3px;box-shadow:inset 0 2px 3px #100129;border:1px solid #af6699}
+.zs-tabs button {background:none;box-shadow:none;flex:1;font-size:14px;border:0;height:36px}
+.zs-tabs button[aria-pressed=true],.zs-studio .zs-use {color:#491939;background:linear-gradient(#fff8a6,#ffcb42 45%,#ffa40c 64%,#ffb124);box-shadow:0 3px #ac440a,inset 0 2px 2px #fff8c0}
+.zs-rail {position:relative;display:flex;overflow-x:auto;max-width:100%;width:100%;padding:4px 4%;gap:7px;scrollbar-width:none;overscroll-behavior-x:contain}
+.zs-rail::-webkit-scrollbar{display:none}
+.zs-rail button {flex:0 0 clamp(49px,15.4vw,76px);height:clamp(54px,9vh,81px);border-radius:16px;overflow:hidden;background:#652587;border-color:#996cb3}
+.zs-rail button[aria-pressed=true] {border:3px solid #ffea67;box-shadow:0 0 0 2px #ff9132,0 0 8px #ffbc2c}
+.zs-rail img {width:100%;height:100%;object-fit:cover;pointer-events:none}
+.zs-rail img[src$=".png"] {object-fit:contain}
+.zs-options{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.zs-tray label {display:flex;align-items:center;gap:5px;cursor:pointer;font-size:14px;min-height:28px}
+.zs-tray input {width:19px;height:19px;accent-color:#fcbd28}
+.zs-studio .zs-use {width:89%;font-size:20px;min-height:47px;border-color:#fff0a6}
+.zs-tray small {color:#efd2fb;font-size:12px;font-weight:700;padding-top:4px}
+.zs-studio .zs-return {margin:auto auto 20px;padding:10px 20px;font-size:16px}
+.zs-studio.zs-full .zs-paint {height:100%;object-fit:fill}
+.zs-studio.zs-full .zs-friend {bottom:16%}
+@media(max-height:690px){
+ .zs-tray {gap:4px}
+ .zs-tray strong {font-size:21px}
+ .zs-gallery .zs-friend {width:92px;margin-right:-46px;bottom:51%}
+ .zs-top {padding:7px 4%}
+ .zs-rail button {height:52px}
+ .zs-gallery .zs-paint {height:78%}
+}
+@media(max-height:530px){.zs-studio{overflow-y:auto}.zs-tour{min-height:148px}.zs-friend{display:none}}
+@keyframes zs-float {to{transform:translateY(-6px) rotate(3deg)}}
+.zs-fx {position:absolute;top:var(--y);left:var(--x);width:6px;height:6px;border-radius:50%;background:#fffaad;box-shadow:0 0 8px 2px #ffbe38;animation:zs-pulse calc(2s * var(--t)) ease-in-out infinite alternate}
+.zs-world .ghost {width:27px;height:32px;background:linear-gradient(white,#a9caffab);border-radius:55% 55% 8px 8px;box-shadow:0 0 16px #afdfff;animation:zs-hover calc(5s * var(--t)) ease-in-out infinite alternate}
+.ghost:before {content:'';position:absolute;width:4px;height:7px;border-radius:50%;background:#3c265e;left:7px;top:11px;box-shadow:10px 0 #3c265e}
+.ghost:after {content:'';position:absolute;left:11px;top:20px;width:6px;height:4px;border-radius:0 0 50% 50%;background:#462c73}
+.zs-world :is(.mist,.smoke,.aurora) {width:70%;height:10%;border:0;background:radial-gradient(ellipse,#fff8,transparent 69%);box-shadow:none;animation:zs-hover 8s ease-in-out infinite alternate;left:10%;top:62%}
+.zs-world .mist+.mist {top:76%;left:38%}
+.zs-world .aurora {background:linear-gradient(115deg,transparent,#10ffc586,transparent,#87beff91,transparent);top:10%;height:22%;width:94%;mask-image:linear-gradient(transparent,#000,transparent)}
+.zs-world .smoke {width:34%;top:19%;left:43%;animation:zs-rise calc(5s * var(--t)) infinite}
+.zs-world :is(.spore,.ember,.bubble,.lantern) {animation:zs-rise calc(6s * var(--t)) ease-out infinite}
+.zs-world .spore {background:#aafff8;box-shadow:0 0 10px 2px #85ffe9}
+.zs-world .ember {background:#ffcf44;box-shadow:0 0 8px 2px #ff4b19;width:4px;height:8px}
+.zs-world .bubble {width:16px;height:16px;border:1px solid #bfffffc9;box-shadow:inset 3px 3px 3px #fffb;background:#63edff26}
+.zs-world .lantern {border-radius:5px;width:15px;height:20px;background:linear-gradient(#e8350e,#ffda5e,#fffac2);border:1px solid #ffb847}
+.zs-world :is(.star,.twinkle,.glint) {width:16px;height:20px;clip-path:polygon(50% 0,62% 39%,100% 50%,62% 61%,50% 100%,38% 61%,0 50%,38% 39%);background:white}
+.zs-world .comet {width:26%;height:3px;background:linear-gradient(90deg,#fff,transparent);box-shadow:none;top:13%;left:58%;animation:zs-shoot calc(6s * var(--t)) linear infinite}
+.zs-world :is(.flake,.petal) {animation:zs-fall calc(7s * var(--t)) linear infinite;background:#fff;box-shadow:0 0 4px #fff9}
+.zs-world .petal {width:14px;height:10px;border-radius:0 100% 0 100%;background:linear-gradient(125deg,#fff5fc,#ff6fa4)}
+.zs-world :is(.fish,.koi,.gull,.balloon) {animation:zs-cross calc(12s * var(--t)) linear infinite;left:-15%;width:30px;height:16px;box-shadow:none;background:linear-gradient(110deg,#ff8700 20%,#fff8cc 21% 32%,#ff9d02 35% 60%,white 61% 70%,#ff6e21 71%);border:1px solid #db6c26}
+:is(.fish,.koi):before {content:'';position:absolute;border-left:11px solid #ff8735;border-top:8px solid transparent;border-bottom:8px solid transparent;left:-8px;animation:zs-wings .45s infinite alternate}
+:is(.fish,.koi):after {content:'';position:absolute;width:4px;height:4px;border-radius:50%;background:#1b0b4b;right:4px;top:4px}
+.zs-world .koi {top:57%;opacity:.8;animation:zs-pond calc(7s * var(--t)) linear infinite;left:62%;width:20px;height:10px}
+.zs-world .gull {top:25%;background:none;border:0}
+.gull:after,.gull:before {content:'';position:absolute;width:16px;height:11px;border-radius:50%;border-top:3px solid white;left:0;animation:zs-wings .9s infinite alternate}
+.gull:after {left:14px}
+.zs-world .balloon {background:linear-gradient(90deg,#ea2c7b,#ffeb88,#ff4f8b);border:1px solid #ffd472;width:27px;height:30px;top:28%;animation-duration:20s}
+.balloon:after {content:'';position:absolute;bottom:-7px;left:8px;width:9px;height:6px;background:#b05620;border-radius:2px}
+@keyframes zs-wings {to{transform:scaleY(.4)}}
+@keyframes zs-pond {from{opacity:0;transform:translate(-20px,12px) rotate(-14deg)}50%{opacity:.9}to{transform:translate(87px,-10px);opacity:0}}
+@keyframes zs-pulse {0%{opacity:.12;transform:scale(.5)}100%{transform:translate(7px,-14px) scale(1.1)}}
+@keyframes zs-hover {from{transform:translate(-32px,12px);opacity:.3}to{transform:translate(34px,-27px);opacity:.96}}
+@keyframes zs-shoot {0%,60%,100%{opacity:0;transform:rotate(-30deg)}64%{opacity:1}78%,99%{opacity:0;transform:translate(-62vw,36vw) rotate(-30deg)}}
+@keyframes zs-fall {from{transform:translate(0,-100vh) rotate(0)}to{transform:translate(55px,100vh) rotate(520deg)}}
+@keyframes zs-cross {0%{transform:translateX(0)}50%{transform:translate(65vw,-22px)}100%{transform:translateX(135vw)}}
+@keyframes zs-rise {0%{opacity:0;transform:translate(0,28vh) scale(.4)}25%,67%{opacity:.95}100%{opacity:0;transform:translate(22px,-46vh) scale(1.1)}}
+.zs-map .gull,.zs-map .balloon {top:52%}
+.zs-map .smoke {top:44%}
+.zs-map .comet {top:43%}
+.zs-map .aurora {top:34%}
+.zs-world .gull+.gull,.zs-world .balloon+.balloon {margin-top:8%}
+.zs-world .gull+.gull+.gull {margin-top:15%}
+.zs-map .comet+.comet {margin-top:10%}
+.zs-world.still *,.zs-world.still *:before,.zs-world.still *:after {animation:none!important}
+.zs-world.still .zs-fx {display:none}
+@media(prefers-reduced-motion:reduce){.zs-world *{animation:none!important}.zs-world .zs-fx{display:none}}
+.zs-current {stroke-dasharray:8 6 3 11;animation:zs-stream .56s linear infinite}
+.zs-river {stroke-dasharray:12 10 4 18;opacity:.75;animation:zs-current 2.2s linear infinite}
+.zs-froth {animation:zs-froth 1.1s ease-in-out infinite alternate}
+.zs-spray {animation:zs-spray .86s ease-out infinite}
+.zs-magma {stroke-dasharray:10 18 21 11;animation:zs-lava 3.8s linear infinite}
+.zs-land-lava .zs-current {stroke-dasharray:17 6 12 10;animation-name:zs-molten}
+.zs-land-lava .zs-froth {animation-duration:1.65s}
+.zs-walker {animation:zs-window 16s linear infinite}
+.zs-stride {animation:zs-step .37s ease-in-out infinite alternate}
+@keyframes zs-stream {to{stroke-dashoffset:-28}}
+@keyframes zs-current {to{stroke-dashoffset:-44}}
+@keyframes zs-lava {to{stroke-dashoffset:-60}}
+@keyframes zs-molten {to{stroke-dashoffset:-45}}
+@keyframes zs-froth {from{opacity:.14}to{opacity:.66}}
+@keyframes zs-spray {0%{opacity:0}30%{opacity:.95;transform:translate(-2px,-6px)}80%,100%{opacity:0;transform:translate(-5px,1px)}}
+@keyframes zs-window {
+  0%,12%{transform:translateX(35px)}
+  19%{transform:translateX(56px)}
+  23%{transform:translateX(59px)}
+  31%,100%{transform:translateX(82px)}
+}
+@keyframes zs-step {to{transform:translateY(-1.4px)}}
+@media(prefers-reduced-motion:reduce){.zs-world .zs-detail{display:none}}
+.zs-map:has(.zs-land-haunt) {background-image:url('./festival/haunt.jpg')}
+.zs-map:has(.zs-land-lava) {background-image:url('./festival/lava.jpg')}
+.zs-map:has(.zs-land-sakura) {background-image:url('./festival/sakura.jpg')}
+.zs-map {background-size:100% 100%}
+.zs-map :is(.zs-land-haunt,.zs-land-lava,.zs-land-sakura) {
+  --lift:clamp(0px,calc(379px - 44vh),130px);
+  top:var(--lift);height:calc(100% - var(--lift));mask-image:linear-gradient(transparent,black 13%)
+}
+.zs-map .zs-land-lava {--lift:clamp(0px,calc(389px - 42vh),133px)}
+.zs-rail button.zs-owned {position:relative}
+.zs-rail button.zs-owned:after {content:'✓';position:absolute;right:1px;bottom:1px;border-radius:50%;background:#08724a;color:white;box-shadow:0 0 0 1px #adffac;width:17px;line-height:17px;font-size:13px}
+.zs-check {margin:auto;width:min(90%,345px);padding:20px 15px;background:linear-gradient(#77317f,#33103e);border:3px solid #ffd18f;border-radius:30px;box-shadow:0 8px 0 #310b3f,0 0 0 120vh #23042f9c}
+.zs-check strong {font-size:23px;display:block}
+.zs-check p {display:flex;justify-content:space-between;text-align:left;gap:12px;font-size:15px}
+.zs-check p:last-of-type {border-top:1px solid #ce98cf;padding-top:12px;color:#ffde76}
+.zs-check small {display:block;margin-bottom:18px;color:#ffe6ff}
+.zs-check button.zs-cancel {display:block;margin:14px auto 0;min-height:40px;padding:0 24px}
+.zs-studio .zs-use:disabled {cursor:default;filter:grayscale(.7);font-size:16px}
+</style><script src="./website-analytics.js?v=1017"></script>
 </head>
 <body>
   <div id="notice" role="status" hidden>Storage is blocked. Progress lasts only until you reload.</div>
@@ -40,6 +180,6 @@
       if (loading) loading.innerHTML = 'Still loading? <a href="">Try again</a>';
     }, 12000);
   </script>
-  <script defer src="./game-2c3176e35b082dbd.js"></script>
+  <script defer src="./game-f3f2599dfad2c13f.js"></script>
 </body>
 </html>
