@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orchard Collection · Zesty Swap™</title><meta name="robots" content="noindex"><style>
+* { box-sizing:border-box }
+body { margin:0; color:#fff4e3; font:500 16px/1.5 ui-rounded,"Trebuchet MS",system-ui,sans-serif;
+  background:radial-gradient(ellipse at 22% 33%,#843686,transparent 57%),linear-gradient(145deg,#401769,#371451 64%,#210e39) }
+main { position:relative; isolation:isolate; overflow:hidden; display:flex; justify-content:center; align-items:center;
+  min-height:100vh; min-height:100dvh; gap:clamp(38px,7vw,128px); padding:22px }
+main:before,main:after { content:""; position:absolute; width:115%; height:55%; bottom:-31%; border-radius:50% 50% 0 0; background:#ad4d9530; transform:rotate(12deg); z-index:-1 }
+main:after { bottom:-38%; transform:rotate(-10deg); background:#d56c9420 }
+aside { width:clamp(300px,34vw,430px); text-align:center }
+a { color:inherit; text-underline-offset:4px }
+a:focus-visible { outline:3px solid #ffde79; outline-offset:5px }
+a:hover { color:#ffde79 }
+.home { display:inline-flex; gap:8px; align-items:center; text-decoration:none; font-size:13px; font-weight:900; letter-spacing:.16em }
+.art { display:block; margin:clamp(10px,3vh,32px) auto 0; width:min(100%,36vh); overflow:visible }
+h1 { margin:0 auto 22px; line-height:0; transform:rotate(-4deg); filter:drop-shadow(0 5px #471049) }
+h1 .wordmark { width:100% }
+h2 { font-size:clamp(24px,2.4vw,32px); color:#ffdf78; letter-spacing:-.03em; font-weight:900; margin:0 }
+p { max-width:36ch; margin:6px auto 14px; font-size:clamp(16px,1.24vw,19px); text-wrap:balance }
+small { display:block; color:#f3d4ee; font-size:14px; margin:8px auto }
+nav { margin:clamp(16px,4vh,38px) auto 0; display:flex; justify-content:center; gap:10px }
+nav img { display:block; width:auto; height:clamp(41px,3.65vw,52px) }
+nav a:hover { transform:translateY(-2px) }
+iframe { display:block; border:0; width:clamp(365px,54vh,506px); height:clamp(590px,calc(100vh - 44px),930px);
+  height:clamp(590px,calc(100dvh - 44px),930px); border-radius:32px; background:#2a1745;
+  box-shadow:0 0 0 4px #ffcca4,0 0 0 9px #a44080,0 12px 0 0 #541849,0 24px 65px #17021f88 }
+@media (max-width:800px),(max-height:632px) {
+  main { flex-direction:column-reverse; padding:0; gap:32px }
+  iframe { width:min(100%,530px); height:100vh; height:100dvh; min-height:580px; border-radius:0 }
+  aside { width:min(92%,410px); padding-bottom:36px }
+  .art,h1 { display:none }
+  h2 { margin-top:12px }
+  nav { margin:16px auto }
+}
+@media (max-width:350px) { nav img { height:36px } }
+  body { background:linear-gradient(#240831A8,#2A0A36DA),url('./festival/haunt.jpg') center/cover fixed }
+</style>
+</head>
+<body>
+<main>
+  <aside>
+    <a class="home" href="/#zestyswap">← TWEAKFAILS</a>
+    <img class="art" src="./festival/bat.png" alt="" style="width:min(49%,164px);height:auto;filter:drop-shadow(0 7px 4px #33092e88)">
+    <h1 aria-label="Zesty Swap™"><img class="wordmark" src="./orchard/wordmark.461be2e6b5a8d224e6b3631bba2ed95b.png" alt="Zesty Swap™"></h1>
+    <h2>Orchard Collection</h2><p>Pick a world, dress up Zesty and play. Tap <b>My Orchard</b> on the map to change your look.</p><small>10 animated worlds · 10 outfits · 100% ad-free</small><small>This free preview starts at Level 6 with a separate save.</small><a href="./">Return to the main game</a></aside>
+  <iframe title="Play Zesty Swap" src="./collection-board.html?v=dbc6945e919f0308" allow="web-share"></iframe>
+</main>
+</body>
+</html>
