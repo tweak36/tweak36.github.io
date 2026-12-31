@@ -125,6 +125,47 @@
 .zs-world.still *,.zs-world.still *:before,.zs-world.still *:after {animation:none!important}
 .zs-world.still .zs-fx {display:none}
 @media(prefers-reduced-motion:reduce){.zs-world *{animation:none!important}.zs-world .zs-fx{display:none}}
+.zs-current {stroke-dasharray:8 6 3 11;animation:zs-stream .56s linear infinite}
+.zs-river {stroke-dasharray:12 10 4 18;opacity:.75;animation:zs-current 2.2s linear infinite}
+.zs-froth {animation:zs-froth 1.1s ease-in-out infinite alternate}
+.zs-spray {animation:zs-spray .86s ease-out infinite}
+.zs-magma {stroke-dasharray:10 18 21 11;animation:zs-lava 3.8s linear infinite}
+.zs-land-lava .zs-current {stroke-dasharray:17 6 12 10;animation-name:zs-molten}
+.zs-land-lava .zs-froth {animation-duration:1.65s}
+.zs-walker {animation:zs-window 16s linear infinite}
+.zs-stride {animation:zs-step .37s ease-in-out infinite alternate}
+@keyframes zs-stream {to{stroke-dashoffset:-28}}
+@keyframes zs-current {to{stroke-dashoffset:-44}}
+@keyframes zs-lava {to{stroke-dashoffset:-60}}
+@keyframes zs-molten {to{stroke-dashoffset:-45}}
+@keyframes zs-froth {from{opacity:.14}to{opacity:.66}}
+@keyframes zs-spray {0%{opacity:0}30%{opacity:.95;transform:translate(-2px,-6px)}80%,100%{opacity:0;transform:translate(-5px,1px)}}
+@keyframes zs-window {
+  0%,12%{transform:translateX(35px)}
+  19%{transform:translateX(56px)}
+  23%{transform:translateX(59px)}
+  31%,100%{transform:translateX(82px)}
+}
+@keyframes zs-step {to{transform:translateY(-1.4px)}}
+@media(prefers-reduced-motion:reduce){.zs-world .zs-detail{display:none}}
+.zs-map:has(.zs-land-haunt) {background-image:url('./festival/haunt.jpg')}
+.zs-map:has(.zs-land-lava) {background-image:url('./festival/lava.jpg')}
+.zs-map:has(.zs-land-sakura) {background-image:url('./festival/sakura.jpg')}
+.zs-map {background-size:100% 100%}
+.zs-map :is(.zs-land-haunt,.zs-land-lava,.zs-land-sakura) {
+  --lift:clamp(0px,calc(379px - 44vh),130px);
+  top:var(--lift);height:calc(100% - var(--lift));mask-image:linear-gradient(transparent,black 13%)
+}
+.zs-map .zs-land-lava {--lift:clamp(0px,calc(389px - 42vh),133px)}
+.zs-rail button.zs-owned {position:relative}
+.zs-rail button.zs-owned:after {content:'✓';position:absolute;right:1px;bottom:1px;border-radius:50%;background:#08724a;color:white;box-shadow:0 0 0 1px #adffac;width:17px;line-height:17px;font-size:13px}
+.zs-check {margin:auto;width:min(90%,345px);padding:20px 15px;background:linear-gradient(#77317f,#33103e);border:3px solid #ffd18f;border-radius:30px;box-shadow:0 8px 0 #310b3f,0 0 0 120vh #23042f9c}
+.zs-check strong {font-size:23px;display:block}
+.zs-check p {display:flex;justify-content:space-between;text-align:left;gap:12px;font-size:15px}
+.zs-check p:last-of-type {border-top:1px solid #ce98cf;padding-top:12px;color:#ffde76}
+.zs-check small {display:block;margin-bottom:18px;color:#ffe6ff}
+.zs-check button.zs-cancel {display:block;margin:14px auto 0;min-height:40px;padding:0 24px}
+.zs-studio .zs-use:disabled {cursor:default;filter:grayscale(.7);font-size:16px}
 </style></head>
 <body>
   <div id="notice" role="status" hidden>Storage is blocked. Progress lasts only until you reload.</div>
@@ -137,6 +178,6 @@
       if (loading) loading.innerHTML = 'Still loading? <a href="">Try again</a>';
     }, 12000);
   </script>
-  <script defer src="./game-58f56ac6bbb65234.js"></script>
+  <script defer src="./game-1389db50cfb9f001.js"></script>
 </body>
 </html>
