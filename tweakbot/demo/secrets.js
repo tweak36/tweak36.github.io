@@ -7,7 +7,8 @@ function freshSecret(){
 function discover(){
  const s=roomFX.secret;
  s.found=true;
- if(typeof window!=='undefined'&&typeof document.getElementById==='function')msg(secretNames[zone]+'!');
+ if(typeof logEvent==='function')logEvent(['circuit','forge','freeze','orbit','kraken','storm'][zone]);
+ react(['zap','stars','chill','wow','squid','zap'][zone],1.9);
  chirp(498,747,.13,.055,'triangle');chirp(747,996,.2,.05,'triangle',.11)
 }
 function signalSecret(k){
@@ -105,7 +106,7 @@ function stepFlight(dt){
   chirp(1260,420,.39,.055);chirp(460,950,.29,.045,'triangle',.4)
  }
  if(f.t>=2.23){
-  s.flight=null;s.safeUntil=time+1.15;
+  s.flight=null;s.safeUntil=time+1.15;react("wow",1.65);
   activeUntil=time+3;bot.clearLedge=true;
   for(const b of props){
    let p=pos(b);

@@ -5,7 +5,7 @@ const lavaPeak=3.65,waterOn=5.35,lavaGone=9.6,allClear=10.35;
 function burstLavaPipe(){
  if(roomFX.secret.lava)return;
  roomFX.secret.lava={t:0,level:0,heat:1,fire:0,spray:0,lit:false,nextPop:.42};
- if(typeof window!=='undefined')msg('Lava breach!');
+ if(typeof logEvent==='function')logEvent('cool');
  noise(1.7,.25,370);chirp(170,60,.54,.08,'triangle')
 }
 function magmaY(l,x){
@@ -37,7 +37,7 @@ function lavaStep(l,dt){
  if(!l.lit&&!l.sprinklers&&parts.some(b=>{
   const p=pos(b);return p.y+b.radius>=magmaY(l,p.x)
  })){
-  l.lit=true;l.ignition=t;
+  l.lit=true;l.ignition=t;react("hot",1.5);
   wakeBot();roomFX.ice=0;
   const p=pos(chest);burst(p.x,p.y+44,19);noise(.58,.19,960);chirp(160,990,.22,.075,'triangle');
   if(!drag?.body?.robot)for(const b of parts)impulse(b,p.x>W/2?-3:3,-9)
@@ -46,7 +46,7 @@ function lavaStep(l,dt){
   l.fire=smooth01((t-l.ignition)/.27)*(1-smooth01((t-waterOn-.39)/.85));
   if(l.fire>.2)bot.shock=.2;
   if(!l.out&&t>=waterOn+1.24){
-   l.out=true;
+   l.out=true;react("chill",1.9);
    noise(.88,.17,3900);chirp(1250,310,.29,.044)
   }
  }

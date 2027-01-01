@@ -17,38 +17,61 @@ function roomTools(){
  return zones[zone].gear.concat(tools.slice(3).map(t=>roomLabels[zone][t[0]]?[t[0],roomLabels[zone][t[0]],...t.slice(2)]:t))
 }
 function gravity(){return zone===3?9:zone===4?16:23}
+const cardsArt=['assets/workshop-card.jpg','assets/lava-card.jpg','assets/frost-card.jpg','assets/orbit-card.jpg','assets/reef-card.jpg','assets/storm-card.jpg'];
+let requestRoom=0;
+function closePicker(){
+ requestRoom++;choosing=false;$('chooser').close();prevTime=0
+}
+async function chooseScene(i){
+ const token=++requestRoom,z=zones[i];
+ if(zone===i){closePicker();return}
+ wake();
+ $('statusRoom').textContent='Loading '+z.name+'…';
+ try{
+  if(i&&!z.img){
+   const img=new Image();
+   await loadImage(img,z.src);
+   if(img.decode)await img.decode();
+   if(token!==requestRoom||!choosing)return;
+   z.img=img
+  }
+  if(token!==requestRoom||!choosing)return;
+ }catch{
+  if(token===requestRoom)$('statusRoom').textContent='Could not load '+z.name+'. Tap to retry.';
+  return
+ }
+ if(zone)zones[zone].img=null;
+ zone=i;discardUndo();reset(true);started=true;logo();buildRack();
+ $('roomName').textContent=z.name;$('choose').style.setProperty('--hue',z.color);
+ msg(z.tip);chirp(240,620,.24,.07,'triangle');
+ closePicker()
+}
 function setupRooms(){
  const panel=$('chooser'),cards=$('roomList'),toggle=$('choose');
- const close=()=>{choosing=false;panel.close();prevTime=0};
- panel.onclose=()=>{choosing=false;prevTime=0};
- $('leave').onclick=close;
- panel.onclick=e=>{if(e.target===panel)close()};
+ loadStamps();
+ panel.onclose=()=>{if(!panel.open){requestRoom++;choosing=false;prevTime=0}};
+ $('leave').onclick=closePicker;
+ panel.onclick=e=>{if(e.target===panel)closePicker()};
+ $('roomTab').onclick=()=>showExperiments(false);
+ $('logTab').onclick=()=>showExperiments(true);
  for(const [i,z] of zones.entries()){
   const btn=document.createElement('button');
   btn.className='scene';btn.style.setProperty('--hue',z.color);
-  btn.innerHTML='<img alt=""><b>'+z.name+'</b><small>'+z.tip+'</small>';
-  const im=btn.firstElementChild;z.img=im;btn.disabled=i!==0;
-  im.onload=()=>{btn.disabled=false;btn.lastElementChild.textContent=z.tip};
-  im.onerror=()=>{btn.lastElementChild.textContent='Reopen to reload';im.removeAttribute('src')};
-  if(!i)im.src=bg.src;
+  btn.innerHTML='<img alt=""><span class="stars" aria-hidden="true"></span><b>'+z.name+'</b><small>'+z.tip+'</small>';
+  btn.setAttribute('aria-label',z.name+' — '+z.tip);
   cards.appendChild(btn);
-  btn.onclick=()=>{
-   wake();
-   if(zone!==i){
-    zone=i;reset(true);started=true;logo();buildRack();
-    $('roomName').textContent=z.name;toggle.style.setProperty('--hue',z.color);
-    msg(z.tip);chirp(240,620,.24,.07,'triangle')
-   }
-   close()
-  }
+  btn.onclick=()=>chooseScene(i)
  }
+ updateProgress();
  toggle.onclick=()=>{
   cancelDrag();choosing=true;
+  $('statusRoom').textContent='';
   zones.forEach((z,i)=>{
-   if(i&&!z.img.hasAttribute('src'))z.img.src=z.src;
+   const im=cards.children[i].firstElementChild;
+   if(!im.getAttribute('src')||im.complete&&!im.naturalWidth)im.src=cardsArt[i];
    cards.children[i].setAttribute('aria-pressed',String(i===zone))
   });
-  panel.showModal()
+  showExperiments(false);panel.showModal();panel.scrollTop=0
  }
 }
 function zoneArt(k){

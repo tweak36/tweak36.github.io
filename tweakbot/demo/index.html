@@ -97,13 +97,73 @@ button:focus-visible{outline:4px solid white;outline-offset:3px}
  .scene{height:min(34dvh,221px)}
 }
 @media(max-height:560px){.scene small{display:none}.scene{padding-bottom:4px}#picker{padding:8px}#roomList{gap:7px}#chooser h2{margin-bottom:6px}}
+[hidden]{display:none!important}
+#tally,#logCount,.stars{color:#ffe276;letter-spacing:0}
+#chooser{padding:max(9px,env(safe-area-inset-top)) max(9px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(9px,env(safe-area-inset-left))}
+#pickTitle{display:flex;gap:5px;margin:0 49px 12px 0}
+#pickTitle button,#goRoom,#undo{background:linear-gradient(#21436c,#0d213f);border:2px solid #091634;box-shadow:inset 0 2px #ffffff32,0 2px #041124;font:clamp(14px,4.2vw,23px) Lilita;border-radius:13px;min-height:44px;padding:3px 9px}
+#pickTitle button[aria-pressed=true],#goRoom{color:#09223e;background:linear-gradient(#91feff,#03c5fa);box-shadow:inset 0 2px white,inset 0 -4px #0093c6,0 2px #041124}
+#logCount{display:inline-block;background:#081931;border-radius:8px;padding:2px 5px;font-size:.88em}
+#logTab{flex:1}
+#leave{width:44px;height:44px;top:clamp(8px,2vw,16px);right:9px}
+#statusRoom:not(:empty){padding:6px;color:#ffe6a4;text-align:center}
+.stars{position:absolute;top:6px;right:6px;border-radius:9px;background:#081737cf;padding:1px 5px;font:900 16px/1.25 Arial,sans-serif}
+#track{height:9px;background:#06122a;border-radius:12px;overflow:hidden}
+#meter{background:linear-gradient(#fff189,#ff9b05);height:100%;border-radius:12px}
+#logNote{margin:7px 0 10px;text-align:center;color:#d8edff;font-size:clamp(12px,3vw,16px)}
+#badges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.entry{display:flex;align-items:center;gap:5px;padding:7px 3px;border-radius:15px;border:2px solid #40577b;background:radial-gradient(ellipse at 0% 50%,#24517a,transparent 72%),linear-gradient(#1a3359,#0b1a37);box-shadow:inset 0 1px #d8ffff22,0 3px #040c20;text-align:left;min-height:clamp(78px,12dvh,120px)}
+.entry[aria-pressed=true]{border-color:var(--glow);box-shadow:0 0 9px var(--glow)}
+.medal{width:40%;flex:none;max-width:91px;filter:grayscale(1) brightness(.84) sepia(.3) hue-rotate(155deg) saturate(2);opacity:.85}
+.medal.earned{filter:drop-shadow(0 3px 3px #030917);opacity:1}
+.entry span{display:grid;gap:4px;text-shadow:0 2px #0006}
+.entry small{color:#bbd7f0;font:600 clamp(10px,2.6vw,15px) Outfit}
+.entry b{font:clamp(13px,3.7vw,21px)/1 Lilita}
+.entry em{color:#79f4ff;font:700 clamp(11px,2.9vw,15px) Outfit}
+.earned+span em{color:#ffdf66}
+#clueBox{display:flex;align-items:center;justify-content:space-between;gap:5px;min-height:54px;border:1px solid #4b7398;border-radius:13px;padding:5px 8px;margin-bottom:10px;background:#07162f;color:#ffecaf;font-size:clamp(13px,3.3vw,18px)}
+#goRoom{font-size:15px;min-width:72px}
+#undo{position:absolute;right:12px;top:max(56px,12%);font:16px Lilita;color:#fff2b5;z-index:1}
+#message.prize{border-color:#ffdc58;background:linear-gradient(#293454f5,#0a1732f5);display:flex;align-items:center;gap:11px;font-size:28px;text-align:left;line-height:1;white-space:nowrap;padding:5px 17px 5px 8px;pointer-events:none}
+.prize .medal{width:65px}
+.prize small{display:block;font:17px Lilita;color:#ffe466;letter-spacing:1px}
+#hud{--tap:66px}
+.round{width:var(--tap);height:var(--tap)}
+#controls{gap:6px;top:14px;right:10px}
+#reset{margin-left:5px}
+.compact #controls{gap:4px;top:10px;right:6px}
+.compact #logo{transform:scale(.69) rotate(-4deg)}
+.compact #choose{height:var(--tap);width:236px}
+.compact #score b{top:87px}
+#nextRack,.compact #nextRack{width:var(--tap)}
+#tray,.compact #tray{padding-right:calc(var(--tap) + 16px)}
+#hud:not(.compact) #choose{left:34%;height:var(--tap)}
+#hud:not(.compact) #logo{transform:scale(.88) rotate(-4deg);transform-origin:top left}
+@media(min-aspect-ratio:6/5){
+ #badges{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .entry{min-height:clamp(72px,23dvh,155px)}
+ .entry b{font-size:clamp(13px,2vw,21px)}
+ .entry small,.entry em{font-size:clamp(10px,1.5vw,15px)}
+}
+@media(max-height:560px){
+ #pickTitle{margin-bottom:7px}
+ #pickTitle button{font-size:17px}
+ #logNote{display:none}
+ #track{margin:6px 0}
+ #clueBox{margin-bottom:6px;font-size:14px}
+ .scene small{display:block;font-size:11px}
+ .scene{height:min(33dvh,172px)}
+ .stars{font-size:12px}
+ .entry{padding:4px 2px;gap:3px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body><main>
 <canvas id="room" aria-label="Tweak Bot physics workshop. Grab and throw Tweak Bot or any object. Choose a tool to launch it."></canvas>
 <div id="hud">
 <canvas id="logo" width="660" height="236" style="width:330px;height:118px" aria-label="Tweak Bot™ Workshop"></canvas>
-<button id="choose" aria-haspopup="dialog"><svg viewBox="0 0 36 36"><rect x="1" y="1" width="15" height="15" rx="4"/><rect x="20" y="1" width="15" height="15" rx="4"/><rect x="1" y="20" width="15" height="15" rx="4"/><rect x="20" y="20" width="15" height="15" rx="4"/></svg><span><small>ROOMS</small><span id="roomName">Workshop</span></span><i>&rsaquo;</i></button>
+<button id="choose" aria-haspopup="dialog"><svg viewBox="0 0 36 36"><rect x="1" y="1" width="15" height="15" rx="4"/><rect x="20" y="1" width="15" height="15" rx="4"/><rect x="1" y="20" width="15" height="15" rx="4"/><rect x="20" y="20" width="15" height="15" rx="4"/></svg><span><small>ROOMS <strong id="tally">0/8</strong></small><span id="roomName">Workshop</span></span><i>&rsaquo;</i></button>
 <div id="controls">
 <div id="score"><div><svg viewBox="0 0 32 40"><path d="M16 2 3 24h11l-3 14 19-25H18l6-11Z" fill="#ffb200" stroke="#ffe57a" stroke-width="3" stroke-linejoin="round"/><path d="M16 3 5 22h10l-2 7 10-13h-9l8-13Z" fill="#fff771"/></svg><span id="points">0</span></div><small id="best">BEST 0</small><b id="combo"></b></div>
 <button class="round" id="sound" aria-label="Sound" title="Sound (M)" aria-pressed="true"><svg viewBox="0 0 36 36" fill="white"><path d="M3 12h7L19 5v26l-9-7H3Z"/><path id="waves" stroke="white" stroke-width="3.5" fill="none" stroke-linecap="round" d="M24 12q5 6 0 12M29 7q10 11 0 22"/></svg></button>
@@ -112,10 +172,16 @@ button:focus-visible{outline:4px solid white;outline-offset:3px}
 </div>
 <div id="tray" aria-label="Workshop tools"><button id="nextRack" aria-label="More tools"><svg viewBox="0 0 40 42"><path d="M10 6L29 21 10 36" stroke="#63300c" stroke-width="15" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M10 6L29 21 10 36" stroke="white" stroke-width="9" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg><span id="pageNum">1/3</span></button></div><div role="status" id="message"></div>
 </div>
-<div id="load"><img src="assets/tweakfails-icon-192.png" alt="">Warming up the workshop…</div>
-<dialog id="chooser" aria-labelledby="pickTitle"><div id="picker"><h2 id="pickTitle">Choose a room</h2><button id="leave" aria-label="Close">&times;</button><div id="roomList"></div></div></dialog>
+<button hidden id="undo">↶ Undo reset</button><div id="load"><img src="assets/tweakfails-icon-192.png" alt="">Warming up the workshop…</div>
+<dialog id="chooser" aria-labelledby="pickTitle"><div id="picker"><nav id="pickTitle"><button id="roomTab">Rooms</button><button id="logTab">Experiment Log <span id="logCount"></span></button></nav><button id="leave" aria-label="Close">&times;</button><div id="statusRoom" role="status"></div><div id="roomList"></div>
+<section id="journal" hidden>
+<div id="track"><div id="meter"></div></div>
+<p id="logNote"></p>
+<div id="clueBox"><span role="status" id="clue"></span><button id="goRoom" hidden>Visit</button></div>
+<div id="badges"></div>
+</section></div></dialog>
 </main>
 <script src="vendor/planck.min.js"></script>
-<script src="studio.js?v=rooms4"></script><script src="art.js?v=rigs5"></script><script src="workshop.js?v=lava10"></script><script src="rooms.js?v=lava10"></script>
-<script src="machines.js?v=flood9"></script><script src="secrets.js?v=lava10"></script><script src="ambient.js?v=reef8"></script><script src="expansion.js?v=reef8"></script><script src="reef-flood.js?v=flood9"></script><script src="foundry-flood.js?v=lava10"></script><script src="game.js?v=lava10"></script>
+<script src="studio.js?v=log11"></script><script src="art.js?v=rigs5"></script><script src="workshop.js?v=lava10"></script><script src="rooms.js?v=log11"></script>
+<script src="machines.js?v=flood9"></script><script src="secrets.js?v=log11"></script><script src="ambient.js?v=reef8"></script><script src="expansion.js?v=reef8"></script><script src="reef-flood.js?v=log11"></script><script src="foundry-flood.js?v=log11"></script><script src="experiments.js?v=log11"></script><script src="game.js?v=log11"></script>
 </body></html>

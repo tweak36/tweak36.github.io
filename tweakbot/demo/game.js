@@ -29,17 +29,43 @@ function noise(length,vol,high=800){
 }
 function boing(){chirp(125,780,.24,.1,'triangle');chirp(330,145,.2,.045,'sine',.1)}
 function clang(f=1){chirp(130*f,38,.2,.15);chirp(755*f,720*f,.16,.052);chirp(1570*f,1440*f,.09,.02);noise(.115,.22,3000)}
-function msg(str){let el=$('message');el.textContent=str;el.classList.add('show');clearTimeout(messageTimer);messageTimer=setTimeout(()=>el.classList.remove('show'),1700)}
+function msg(str){if(typeof noticeActive!=='undefined'&&noticeActive)return;let el=$('message');el.textContent=str;el.classList.add('show');clearTimeout(messageTimer);messageTimer=setTimeout(()=>el.classList.remove('show'),1700)}
 function syncSound(){$('sound').setAttribute('aria-pressed',sound);$('waves').setAttribute('d',sound?'M24 12q5 6 0 12M29 7q10 11 0 22':'M24 13l9 10m0-10-9 10')}
 $('sound').onclick=()=>{sound=!sound;remember('sound',sound?'on':'off');syncSound();wake();chirp(420,690,.14);msg(sound?'Sound on':'Sound off')};
 $('slow').onclick=()=>{wake();slow=!slow;$('slow').classList.toggle('active',slow);$('slow').setAttribute('aria-pressed',slow);chirp(slow?600:160,slow?150:720,.24);msg(slow?'Slow motion  •  ¼ speed':'Normal speed')};
-$('reset').onclick=()=>{if(!ready)return;wake();reset();chirp(220,620,.22);msg(zones[zone].name+' reset')};
+let undoTimer,undoState;
+function discardUndo(){
+ if(!undoState)return;
+ undoState=null;clearTimeout(undoTimer);$('undo').hidden=true
+}
+$('reset').onclick=()=>{
+ if(!ready)return;
+ wake();cancelDrag();
+ // Keep the previous physics world briefly. Undo never rewinds earned stamps.
+ undoState={world,bounds,ground,parts,props,joints,head,chest,anchor,ball,bot,home,breaking,press,coil,arc,activeUntil,lastLaunch,roomFX,time,score,combo,chain,cursor,effects,started,hitLock,beacon,W,F,compact};
+ clearTimeout(undoTimer);undoTimer=setTimeout(discardUndo,5500);$('undo').hidden=false;
+ reset(true);chirp(220,620,.22);msg(zones[zone].name+' rebuilt')
+};
+$('undo').onclick=()=>{
+ if(!undoState)return;
+ cancelDrag();
+ ({world,bounds,ground,parts,props,joints,head,chest,anchor,ball,bot,home,breaking,press,coil,arc,activeUntil,lastLaunch,roomFX,time,score,combo,chain,cursor,effects,started,hitLock,beacon}=undoState);
+ reflow(undoState.W,undoState.F,undoState.compact);discardUndo();points();msg('Back in business!')
+};
+function react(mood,seconds){
+ bot.mood=mood;bot.untilMood=time+seconds;
+ if(mood==='chill')for(let i=0;i<4;i++)chirp(510,255,.055,.034,'triangle',i*.105);
+ if(mood==='fish'||mood==='squid')for(let i=0;i<3;i++)chirp(290+i*70,760+i*110,.105,.045,'sine',i*.16);
+ if(mood==='wink')chirp(740,1130,.095,.036,'sine',.09)
+}
 function points(n=0){score+=n;if(score>best){best=score;remember('record',best)}$('points').textContent=score.toLocaleString('en-US');$('best').textContent='BEST '+best.toLocaleString('en-US');$('combo').textContent=combo>1?'×'+combo+' COMBO':''}
 function layout(){
  const w=main.clientWidth,h=main.clientHeight;compact=w/h<.91;
  S=compact?Math.min(w/690,h/940):Math.min(w/1040,h/704);
  W=w/S;H=h/S;
- let slot=compact?105:clamp((W-179)/10,84,104);
+ let tap=clamp(Math.ceil(44/S),74,98);
+ let slot=compact?Math.min(105,(W-72-tap)/5):clamp((W-96-tap)/10,80,104);
+ hud.style.setProperty('--tap',tap+'px');
  F=H-(compact?253:slot+39);
  hud.classList.toggle('compact',compact);hud.style.setProperty('--slot',slot+'px');hud.style.width=W+'px';hud.style.height=H+'px';hud.style.transform='scale('+S+')';
  let dpr=Math.min(2,window.devicePixelRatio||1,2300/w);
@@ -95,17 +121,21 @@ function item(k,x,y,a=0,fromRack=false){
  }
  props.push(b);return b
 }
+let bounds;
+function makeBounds(){
+ bounds=[wall(-50,F/2,100,F+1200),wall(W+50,F/2,100,F+1200),wall(W/2,-50,W+200,100)]
+}
 function reset(keep=false){
  if(drag)cancelDrag();
  time=0;shake=flash=hitLock=beacon=chain=combo=0;if(!keep){score=0;started=false}points();
  effects=[];arc=activeUntil=lastLaunch=0;world=new World(V(0,gravity()));parts=[];props=[];joints=[];breaking=[];ground=wall(W/2,F+50,W+200,100);
- wall(-50,F/2,100,F+1200);wall(W+50,F/2,100,F+1200);const ceiling=wall(W/2,-50,W+200,100);
+ makeBounds();
  spawnRobot();
  const top=compact?Math.min(F*.36,F-337):Math.max(163,Math.min(F*.32,240));
  press=make('kinematic',compact?87:W*.148,top,'press');press.top=top;press.clock=0;box(press,141,46,0,.35);
  coil={x:W*(compact?.83:.868),y:compact?F-292:(F-66)*.59};
  anchor={x:W*(compact?.86:.767),y:0};let hang=Math.min(F*.45,F-315);
- ball=item('wreck',anchor.x,hang);ball.short=hang;ball.lengthPx=hang;ball.until=0;ball.chain=world.createJoint(new DistanceJoint({length:hang/P},ceiling,ball,v(anchor.x,0),ball.getPosition()));
+ ball=item('wreck',anchor.x,hang);ball.short=hang;ball.lengthPx=hang;ball.until=0;ball.chain=world.createJoint(new DistanceJoint({length:hang/P},bounds[2],ball,v(anchor.x,0),ball.getPosition()));
  if(compact){
   item('crate',65,F-45);item('barrel',66,F-144);item('spring',W-85,F-43);
   item('ball',168,F-43)
@@ -289,7 +319,8 @@ function robotStep(dt){
    e.j=world.createJoint(new RevoluteJoint({localAnchorA:v(e.x-e.a.rx,e.y-e.a.ry),localAnchorB:v(e.x-e.b.rx,e.y-e.b.ry),referenceAngle:0,enableLimit:true,lowerAngle:e.min,upperAngle:e.max},e.a,e.b));
    burst(anchor.x*P,anchor.y*P,7)
   }
-  bot.mode='idle';chirp(600,940,.11)
+  bot.mode='idle';chirp(600,940,.11);
+  if(!(bot.untilMood>time))react(['wink','smile','stars'][bot.repairs=(1+(bot.repairs||0))%3],1.15)
  }
 }
 function gadgets(dt){
@@ -412,6 +443,7 @@ function cancelDrag(){
  if(typeof id==='number'&&owner.hasPointerCapture?.(id))owner.releasePointerCapture(id)
 }
 function activate(b){
+ if(b===head)react('wink',.92);
  if(b.toy)return restartToy(b);
  if(b.k==='spring'){b.bursts=3;b.pulse=0;lastLaunch=-1;bounce(b,chest);return}
  if(['fan','magnet'].includes(b.k)){
@@ -458,7 +490,7 @@ function release(e){
  cancelDrag();
  if(d.key){launch(d.key,p,d.moved&&p.y<F,vx,vy);return}
  let b=d.body;if(!d.moved){activate(b);return}
- if(b.robot){wakeBot();bot.shock=.32;
+ if(b.robot){wakeBot();bot.shock=.32;bot.firstThrow??=time;
   if(d.onSpring&&props.includes(d.onSpring)&&dist(pos(d.onSpring),p)<124){bounce(d.onSpring,b);return}
  }
  if(Math.hypot(vx,vy)>1.5){
@@ -507,9 +539,9 @@ window.addEventListener('pointercancel',e=>{if(drag?.id===e.pointerId)cancelDrag
 window.addEventListener('blur',cancelDrag);
 main.addEventListener('contextmenu',e=>e.preventDefault());
 const rackButtons=[];
-function switchRack(){
+function switchRack(delta=1){
  if(drag)return;
- wake();rackPage=(rackPage+1)%3;
+ wake();rackPage=(rackPage+delta+3)%3;
  for(let i=0;i<rackButtons.length;i++)rackButtons[i].hidden=Math.floor(i/10)!==rackPage;
  $('pageNum').textContent=(rackPage+1)+'/3';
  $('nextRack').classList.toggle('back',rackPage===2);
@@ -517,7 +549,7 @@ function switchRack(){
  chirp(300,775,.14,.055,'triangle');
  msg(rackPage===2?'Toy box - tap or throw':rackPage?'Tap to fire or drag to aim':'Tap a tool or drag it into the room')
 }
-$('nextRack').onclick=switchRack;
+$('nextRack').onclick=()=>switchRack();
 function buildRack(){
  for(const b of rackButtons.splice(0))b.remove();
  if(rackPage){rackPage=0;$('pageNum').textContent='1/3';$('nextRack').classList.remove('back');$('nextRack').setAttribute('aria-label','More tools')}
@@ -538,14 +570,14 @@ window.addEventListener('keydown',e=>{
  if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||!ready)return;
  let k=e.key.toLowerCase();
  if(/^\d$/.test(k)){wake();launch(roomTools()[rackPage*10+(+k+9)%10][0])}
- if(k==='arrowright'||k==='arrowleft')switchRack();
+ if(k==='arrowright'||k==='arrowleft')switchRack(k==='arrowleft'?-1:1);
  if(k==='p'){wake();slam()}if(k==='z'){wake();zap()}if(k==='r')$('reset').click();if(k==='m')$('sound').click();if(k==='s')$('slow').click()
 });
 
 
 function drawRoom(){
  if(zone)return drawZone();
- let bw=compact?Math.max(W,H*.57):Math.max(W,H*1.19), bh=(F-66)/.748, backdrop=compact?portrait:bg;
+ let bw=compact?Math.max(W,H*.57):Math.max(W,H*1.19), bh=(F-66)/.748, backdrop=workshopBackground();
  roomFX.pan+=(clamp((pos(chest).x-W/2)*.036,-9,9)-roomFX.pan)*.08;
  const offset=roomFX.pan;
  c.save();c.translate(-offset,0);bw+=22;
@@ -565,7 +597,7 @@ function drawRoom(){
   let x=W*(.5+.17*Math.sin(113*i+time*.13)),y=(i*143.73+time*16)%(F*.78);
   dot(x,y,1.2+.55*Math.sin(i),`rgba(255,237,170,${.24+.2*Math.cos(i+time*2)})`)
  }
- if(beacon>0){let p=beacon*(.54+.46*Math.sin(time*22));c.save();c.globalAlpha=p;for(let x of [0,W])dot(x,36,230,rad(x,36,230,'#ff4c00','#ff260000'));c.restore()}
+ if(beacon>0&&!lessMotion?.matches){let p=beacon*(.54+.46*Math.sin(time*22));c.save();c.globalAlpha=p;for(let x of [0,W])dot(x,36,230,rad(x,36,230,'#ff4c00','#ff260000'));c.restore()}
 }
 function shadow(b,rx){
  let p=pos(b),d=clamp(1-(F-p.y)/F,.09,1);
@@ -593,7 +625,7 @@ function drawRobot(){
   at(p.x,p.y,b.getAngle(),()=>{
    switch(b.k){
     case 'head':
-     sprite('face',160,160,faceShell);antenna(time,clamp(head.getAngularVelocity()*.035,-.52,.52));eyeAndMouth(bot,time);break;
+     sprite('face',160,160,faceShell);antenna(time,clamp(head.getAngularVelocity()*.035,-.52,.52)+(bot.untilMood>time&&!lessMotion?.matches ? .27*Math.sin(time*(bot.mood==='chill'?39:16)):0));eyeAndMouth(bot,time);break;
     case 'torso':sprite('body',100,100,bodyShell);break;
     case 'hand':at(0,0,0,()=>sprite('hand'+!started,50,72,()=>hand(!started)),-b.side,1);break;
     case 'arm':case 'wrist':sprite(b.k,50,80,()=>drawArm(b.k==='wrist'));break;
@@ -602,7 +634,7 @@ function drawRobot(){
   })
  }
  let p=pos(head);
- if(bot.dizzy>0)for(let i=0;i<3;i++){
+ if(bot.dizzy>0&&!lessMotion?.matches)for(let i=0;i<3;i++){
   let a=TAU*i/3+time*6;star(p.x+Math.cos(a)*85,p.y-72+Math.sin(a)*18,11)
  }
  if(bot.mode==='repair'){
@@ -668,7 +700,7 @@ function guide(){
 }
 function render(){
  c.save();
- if(shake>.5){c.translate(rand(-shake,shake),rand(-shake,shake));c.translate(W/2,H/2);c.scale(1+shake*.003,1+shake*.003);c.translate(-W/2,-H/2)}
+ if(shake>.5&&!lessMotion?.matches){c.translate(rand(-shake,shake),rand(-shake,shake));c.translate(W/2,H/2);c.scale(1+shake*.003,1+shake*.003);c.translate(-W/2,-H/2)}
  drawRoom();drawFittings();
  if(roomFX.secret.flood)floodBack(roomFX.secret.flood);
  if(roomFX.secret.lava)foundryBack(roomFX.secret.lava);
@@ -684,6 +716,13 @@ function render(){
  if(roomFX.secret.flight)flightScene();else{drawArsenal();if(zone)zoneFront()}
  secretOverlay();
  if(!started&&!zone)guide();
+ if(!zone&&started&&typeof stamps!=='undefined'&&!stamps.has('circuit')&&!lessMotion?.matches){
+  const steam=roomFX.steam>0;
+  if(steam||roomFX.duct.isStatic()&&bot.firstThrow!==undefined&&time-bot.firstThrow<3){
+   const a=steam?coil:roomFX.port;
+   const u=(time*1.5)%1;c.save();c.globalAlpha=.85*(1-u);dot(a.x,a.y,48+u*38,null,'#83fcff',6);c.restore()
+  }
+ }
  if(drag?.key&&drag.moved&&cursor.y<F){
   if(guns.has(drag.key)||exclusive.has(drag.key))sight(cursor);
   else{c.globalAlpha=.8;at(cursor.x,cursor.y,0,()=>toolImage(drag.key,time,false));c.globalAlpha=1}
@@ -693,7 +732,7 @@ function render(){
   dot(cursor.x,cursor.y,14,'#66ffff29','#bffcff',2)
  }
  if(!roomFX.secret.flight)drawFx();
- if(flash>0){c.globalAlpha=flash;rect(-10,-10,W+20,H+20,0,'#ffb738');c.globalAlpha=1}
+ if(flash>0&&!lessMotion?.matches){c.globalAlpha=flash;rect(-10,-10,W+20,H+20,0,'#ffb738');c.globalAlpha=1}
  c.restore()
 }
 let acc=0,prevTime=0;
@@ -712,24 +751,58 @@ function resizeRoom(){
  if(drag){resizeTimer=setTimeout(resizeRoom,150);return}
  const oldW=W,oldF=F,wasCompact=compact;
  layout();
- // A mobile address bar changes height without a rotation. Keep the same
- // world and translate its floor instead of restarting the workshop.
- if(wasCompact!==compact||Math.abs(oldW-W)>.5){reset(true);return}
- const dy=F-oldF;
- if(!dy)return;
- ground.setTransform(v(W/2,F+50),0);
+ if(!started&&!zone&&(wasCompact!==compact||Math.abs(oldW-W)>.5)){reset(true);return}
+ reflow(oldW,oldF,wasCompact)
+}
+function reflow(oldW,oldF,wasCompact){
+ if(W===oldW&&F===oldF&&wasCompact===compact)return;
+ const dx=W/oldW,dy=F-oldF,rotate=wasCompact!==compact||Math.abs(oldW-W)>.5;
+ // Keep every dynamic body, chain timer and broken fixture. Only rebuild
+ // static walls and the pendulum anchor on a change of room width.
+ if(rotate){
+  for(const wallBody of bounds)world.destroyBody(wallBody);
+  makeBounds();world.destroyBody(ground);ground=wall(W/2,F+50,W+200,100);
+  const angle=Math.atan2(pos(ball).x-anchor.x,pos(ball).y);
+  anchor={x:W*(compact?.86:.767),y:0};
+  ball.short=Math.min(F*.45,F-315);
+  ball.lengthPx=time<ball.until?F-168:ball.short;
+  const swing=clamp(angle,-1.36,Math.asin(clamp((W-anchor.x-58)/ball.lengthPx,0,1)));
+  ball.setTransform(v(anchor.x+ball.lengthPx*Math.sin(swing),ball.lengthPx*Math.cos(swing)),ball.getAngle());
+  ball.chain=world.createJoint(new DistanceJoint({length:ball.lengthPx/P},bounds[2],ball,v(anchor.x,0),ball.getPosition()));
+ }else ground.setTransform(v(W/2,F+50),0);
+ const depth=clamp((pos(press).y-press.top)/(oldF-48-press.top),0,1);
+ press.top=compact?Math.min(F*.36,F-337):Math.max(163,Math.min(F*.32,240));
+ press.setTransform(v(compact?87:W*.148,press.top+(F-48-press.top)*depth),0);
+ const center=pos(chest),tx=clamp(center.x*dx,113,W-113)-center.x;
+ const ty=clamp(rotate&&bot.mode!=='idle'?center.y*F/oldF:center.y+dy,150,F-100)-center.y;
+ home=clamp(home*dx,113,W-113);
  for(const b of [...parts,...props]){
   if(b===ball)continue;
-  const p=pos(b);
-  b.setTransform(v(p.x,Math.max(b.radius||24,p.y+dy)),b.getAngle());
-  b.setAwake(true)
+  const p=pos(b),r=b.radius||28;
+  const x=b.robot?p.x+tx:clamp(p.x*dx,r,W-r);
+  const y=b.robot?p.y+ty:clamp(p.y+dy,r,F-r);
+  b.setTransform(v(x,y),b.getAngle());b.setAwake(true)
  }
- for(const fx of effects)fx.y+=dy;
- coil.y=compact?F-292:(F-66)*.59;
+ for(const fx of [...effects,...roomFX.fields,...roomFX.shots,...roomFX.marks,cursor]){
+  if(Number.isFinite(fx.x))fx.x*=dx;
+  if(Number.isFinite(fx.y))fx.y=clamp(fx.y+dy,0,F)
+ }
+ coil={x:W*(compact?.83:.868),y:compact?F-292:(F-66)*.59};
  ball.short=Math.min(F*.45,F-315);placeFittings()
 }
 window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(resizeRoom,160)});
-Promise.all([loadImage(bg,'assets/workshop.png'),loadImage(portrait,'assets/portrait.png'),loadImage(brand,'assets/tweakfails-wordmark-160h-tm.png'),document.fonts.load('32px Lilita'),document.fonts.ready]).then(()=>{
+function loadWorkshop(vertical){
+ const image=vertical?portrait:bg;
+ return loadImage(image,vertical?'assets/portrait.png':'assets/workshop.png')
+}
+function workshopBackground(){
+ const image=compact?portrait:bg;
+ if(image.naturalWidth&&image.complete)return image;
+ if(!image.src)loadWorkshop(compact).catch(()=>{});
+ return compact?bg:portrait
+}
+const vertical=main.clientWidth/main.clientHeight<.91;
+Promise.all([loadImage(brand,'assets/tweakfails-wordmark-160h-tm.png'),loadWorkshop(vertical).catch(()=>loadWorkshop(!vertical)),document.fonts.load('32px Lilita'),document.fonts.ready]).then(()=>{
  syncSound();logo();layout();reset();setupRooms();ready=true;render();$('load').remove();requestAnimationFrame(frame)
 }).catch(err=>{$('load').textContent='Workshop could not load. Please reload.';console.error(err)});
 

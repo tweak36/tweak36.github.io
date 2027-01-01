@@ -12,7 +12,7 @@ function floodReef(h){
  s.seal=h;
  s.flood={t:0,level:0,swimming:false,nextPop:0};
  shake=6;burst(h.u*W,h.v*F,21,'shard');
- if(typeof window!=='undefined')msg('Hull breach!');
+ if(typeof logEvent==='function')logEvent('tide');
  noise(.38,.25,5200);noise(2.4,.34,1180);chirp(430,86,.59,.09,'triangle');
  return true
 }
@@ -32,7 +32,7 @@ function floodStep(f,dt){
  }
  f.level=smooth01(t/reefFill)*(1-smooth01((t-reefDrain)/(reefEnd-reefDrain)));
  if(t>=reefDrain&&!f.draining){
-  f.draining=true;
+  f.draining=true;react("wink",1.35);
   noise(2.4,.31,650);chirp(480,95,1.2,.06);
   if(typeof window!=='undefined')msg('Draining!')
  }
@@ -42,7 +42,7 @@ function floodStep(f,dt){
   chirp(hz,hz*1.8,.104,.026)
  }
  if(!f.swimming&&waterY(f)<F-28){
-  f.swimming=true;wakeBot();bot.shock=.75
+  f.swimming=true;react("fish",2.7);wakeBot();bot.shock=.75
  }
  if(!f.swimming)return;
  // Acceleration is in world units. Each link displaces water independently,
