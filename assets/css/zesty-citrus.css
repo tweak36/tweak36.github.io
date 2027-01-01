@@ -1,5 +1,5 @@
 .app.zesty {
-  background:linear-gradient(0deg,#220530be,transparent 55%),linear-gradient(94deg,#28093dfc 2%,#410d55ed 39%,#5d184650 72%,#4a103723),url(/zestyswap/game/sunrise.jpg) center 22%/cover #441653;
+  background:linear-gradient(0deg,#220530be,transparent 55%),linear-gradient(94deg,#28093dfc 2%,#410d55ed 39%,#5d184650 72%,#4a103723),url(/zestyswap/game/festival/sakura.jpg) center 39%/cover #441653;
   display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); align-items:center;
   margin-bottom:24px; border-color:#ffcd8966;
 }
@@ -34,7 +34,7 @@
 .zesty .strip img { width:100%; height:auto }
 @media(min-width:1081px){.app-grid.other-apps { grid-template-columns:repeat(2,minmax(0,1fr)) }}
 @media(max-width:820px) {
-  .app.zesty { grid-template-columns:100%; background:linear-gradient(#33043573,#330839f5 22%,#310335cd 54%,#3c094623 75%,#290332e0),url(/zestyswap/game/sunrise.jpg) center top/cover #421451 }
+  .app.zesty { grid-template-columns:100%; background:linear-gradient(#33043573,#330839f5 22%,#310335cd 54%,#3c094623 75%,#290332e0),url(/zestyswap/game/festival/sakura.jpg) center 38%/cover #421451 }
   .grove-copy { padding:30px clamp(16px,5vw,40px) 0; text-align:center }
   #zestyswap-title,.grove-intro { margin-inline:auto }
   .zesty .app-actions,.zesty .store-badges,.grove-mobile,.grove-links { justify-content:center }
@@ -47,7 +47,7 @@
 /* A direct route to the browser game above the studio banner. */
 .zesty-launch {
   display:block; overflow:hidden; color:#fff8dd; text-decoration:none;
-  background:linear-gradient(100deg,#3509419c,transparent 39%,#300738c9 60%,#470d47a8),url(/zestyswap/game/sunrise.jpg) center 29%/cover #481143;
+  background:linear-gradient(100deg,#3509419c,transparent 39%,#230733e0 60%,#380746b0),url(/zestyswap/game/festival/mushroom.jpg) center 39%/cover #481143;
   border-bottom:2px solid #ffbb61;
 }
 .zesty-launch:hover { color:#fff8dd }
@@ -56,7 +56,7 @@
 .launch-logo { width:28%; flex:none; transform:rotate(-4deg); filter:drop-shadow(0 6px 6px #34133c88) }
 .launch-logo img,.launch-board img { width:100%; height:auto; display:block }
 .launch-board { position:relative; width:24%; flex:none; transform:rotate(8deg) }
-.launch-board img { position:absolute; top:0; transform:translateY(-54%); box-shadow:0 0 0 4px #ffcc76,0 0 0 8px #85356e,0 3px 26px 14px #2703316b }
+.launch-board img { position:absolute; top:0; transform:translateY(-52%); box-shadow:0 0 0 4px #ffcc76,0 0 0 8px #85356e,0 3px 26px 14px #2703316b }
 .launch-text { display:grid; gap:5px; text-shadow:0 2px 5px #300435; line-height:1.2 }
 .launch-text strong { color:white; font-size:clamp(18px,2vw,26px); letter-spacing:-.03em }
 .launch-text span { color:#fff1bb; font-size:clamp(14px,1.4vw,18px) }
