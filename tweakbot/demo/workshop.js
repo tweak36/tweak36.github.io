@@ -52,6 +52,7 @@ function drawGun(k){
  bolt(-42,-7,3)
 }
 function gadgetArt(k){
+ if(exclusive.has(k))return zoneArt(k);
  if(guns.has(k)){drawGun(k);return}
  if(k==='anvil'){
   path('M-37 -39H56V-12Q13 -9 34 19L53 29V41H-45V28L-24 16Q-13 0 -28 -10Q-54 -12 -67 -36H-37Z',vgrad(-39,80,['#637fa2','#283855','#0d1d36','#43678c','#192541']),ink,3);
@@ -90,7 +91,7 @@ function gadgetArt(k){
  }
 }
 function roomSetup(){
- roomFX={shots:[],guns:[],marks:[],steam:0,ice:0,shock:0,lampCD:0,soundLock:0,pan:0};
+ roomFX={fields:[],shots:[],guns:[],marks:[],steam:0,ice:0,shock:0,lampCD:0,soundLock:0,pan:0};
  placeFittings();
  let d=roomFX.duct=make('static',roomFX.port.x,roomFX.port.y,'duct');
  box(d,146,44,1.3,.42);d.radius=74
@@ -98,6 +99,7 @@ function roomSetup(){
 function placeFittings(){
  const r=roomFX;
  r.light={x:W/2,y:compact?(F-66)*.210:(F-66)*.185};
+ if(zone)r.light.y=Math.max(compact?230:161,r.light.y);
  r.port={x:compact?113:W*.147,y:compact?F*.53:Math.min(F-245,F*.565)};
  if(r.duct?.isStatic())r.duct.setTransform(v(r.port.x,r.port.y),0)
 }
@@ -107,11 +109,12 @@ function breakVent(dx,dy){
  if(props.length>=22){const old=props.find(q=>q!==ball&&q!==drag?.body);if(old)remove(old)}
  d.setType('dynamic');d.prop=true;d.born=time;props.push(d);
  impulse(d,dx||5,dy||2);d.setAngularVelocity(-6);
- r.steam=3.4;shake=7;burst(r.port.x,r.port.y,17,'bolt');clang(.7);noise(.8,.32,3600);
+ if(zone)rupture();else r.steam=3.4;shake=7;burst(r.port.x,r.port.y,17,'bolt');clang(.7);noise(.8,.32,3600);
 }
 function zapLamp(){
  const r=roomFX,l=r.light;
  if(r.lampCD>0)return;
+ if(zone)return wreckCeiling();
  r.shock=.49;r.lampCD=1.25;
  wakeBot();bot.shock=.59;bot.dizzy=1.15;
  const s=pos(chest).x>l.x?1:-1;
@@ -191,6 +194,7 @@ function fire(g){
 function hitShot(s,b){
  const {x,y,k}=s;
  burst(x,y,k==='pulse'?5:13);
+ if(zone&&b===roomFX.light)zapLamp();
  if(b===roomFX.duct)breakVent(s.dx*9,s.dy*7);
  if(k==='salvo'){
   explode({k:'salvo',getPosition:()=>v(x,y)});smashMark(x,y);return
@@ -230,6 +234,7 @@ function stepShot(s,dt){
   if(t<=len&&t<nearest){nearest=t;victim=body}
  }
  for(const b of parts)test(pos(b),b.radius+7,b);
+ if(zone&&!s.auto&&roomFX.lampCD<=0)test(roomFX.light,55,roomFX.light);
  const vent=roomFX.duct;
  if(vent.isStatic())for(let off of [-50,0,50])test({x:roomFX.port.x+off,y:roomFX.port.y},31,vent);
  if(!s.auto){
@@ -251,6 +256,7 @@ function stepShot(s,dt){
  if(laser){s.beam=true;s.life=.19}else s.life=0
 }
 function extrasStep(dt){
+ if(zone)zoneStep(dt);
  const r=roomFX;
  r.shock-=dt;r.lampCD-=dt;r.steam-=dt;
  if(r.ice>0){
@@ -258,7 +264,7 @@ function extrasStep(dt){
   if(r.ice<=0||drag?.body?.robot){
    r.ice=0;const p=pos(chest);burst(p.x,p.y,20,'shard');chirp(1480,550,.28,.07)
   }else{
-   for(const b of parts){const u=b.getLinearVelocity();b.setLinearVelocity(V(u.x*.85,u.y*.85-23*dt));b.setAngularVelocity(0)}
+   for(const b of parts){const u=b.getLinearVelocity();b.setLinearVelocity(V(u.x*.85,u.y*.85-gravity()*dt));b.setAngularVelocity(0)}
   }
  }
  if(started&&(time<activeUntil||drag)&&r.lampCD<=0){
@@ -314,6 +320,7 @@ function drawFittings(){
   dot(0,0,55,rad(0,0,55,'#00061bd1','#0b09148c','#11030000'));
   for(let i=0;i<7;i++)at(0,0,i*.91,()=>path('M4 0L20 3L27 -2L43 2',null,'#1b152160',2))
  },m.size);
+ if(zone)return zoneFittings();
  // The two pipe sockets remain when the coupler breaks free.
  at(p.x,p.y,0,()=>{
   rect(-90,-30,180,70,12,'#03091b88');
@@ -392,10 +399,12 @@ function drawCastShadows(){
  // Window light on the wall, small cast shadows and a moving reflection on the steel floor.
  c.save();
  const lit=roomFX.shock>0;
- const edge=lit?'#7dfaff00':'#ffbe5400';
+ if(!zone||roomFX.lampCD<=0){
+ const edge=zone?zones[zone].color+'00':lit?'#7dfaff00':'#ffbe5400';
  c.beginPath();c.moveTo(l.x-44,l.y+7);c.lineTo(l.x+44,l.y+7);
  c.lineTo(l.x+W*.28,F);c.lineTo(l.x-W*.28,F);c.closePath();
- paint(grad(0,l.y,0,F,lit?'#58eaff82':'#ffdc9e35',edge));
+ paint(grad(0,l.y,0,F,zone?zones[zone].color+'40':lit?'#58eaff82':'#ffdc9e35',edge));
+ }
  const p=pos(chest),h=pos(head);
  const dx=clamp((p.x-l.x)*.084,-40,40)+7;
  c.globalAlpha=.26;

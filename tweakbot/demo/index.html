@@ -63,23 +63,49 @@ button:focus-visible{outline:4px solid white;outline-offset:3px}
 .compact #score span{font-size:23px}
 .compact #tray{grid-template-columns:repeat(5,var(--slot));bottom:12px}
 .compact #message{top:122px;right:50%;transform:translateX(50%);white-space:nowrap;font-size:20px}
+#choose{--hue:#62f3ff;position:absolute;top:21px;left:calc(50% - 139px);width:206px;height:66px;font:24px/1 Lilita;border-radius:19px;background:linear-gradient(#344e6e,#0b1c38 62%);border:3px solid #08162c;box-shadow:inset 0 2px 1px #aacde7,inset 0 -4px #051631,0 3px 0 #07102a,0 5px 9px #01091c88;display:flex;align-items:center;justify-content:space-evenly;text-shadow:0 2px #0009}
+#choose svg{width:32px;fill:var(--hue);filter:drop-shadow(0 3px 1px #030918)}
+#choose small{display:block;font:16px/1.05 Lilita;letter-spacing:2px;color:var(--hue)}
+#choose i{font:34px Lilita;color:#ffe683}
+.compact #choose{top:121px;left:21px;height:72px;width:220px}
+.compact #message{top:auto;bottom:264px;font-size:23px;max-width:97%}
+.compact #score b{white-space:nowrap;font-size:24px}
+.scene:disabled:not(:has(img[src])):before{content:"OFFLINE"}
+.tool.special{border:3px solid var(--hue);box-shadow:0 0 9px #ffffff38,inset 0 1px 7px var(--hue);background:linear-gradient(#32496b,#0a1e38)}
+#chooser{background:none;border:none;color:white;margin:auto;max-width:none;max-height:none;padding:10px;width:min(100%,680px,139dvh)}
+#chooser::backdrop{background:#010b20d9}
+#picker{position:relative;background:linear-gradient(#406285,#101f3d 32%,#081329);border:3px solid #789cbd;border-radius:24px;box-shadow:inset 0 2px #e0f4ff,0 6px #060f21,0 14px 40px #000a;padding:clamp(9px,2vw,16px)}
+#chooser h2{font:clamp(24px,5.8vmin,39px)/1.25 Lilita;margin:2px auto 14px;text-align:center;text-shadow:0 3px #051635}
+#leave{position:absolute;top:8px;right:10px;width:40px;height:40px;border-radius:50%;background:linear-gradient(#ffbb32,#ff4800);box-shadow:inset 0 2px #ffeca1,0 3px #8c2204;font:31px/1 Lilita;text-shadow:0 2px #912008}
+#roomList{display:grid;grid-template-columns:1fr 1fr;gap:clamp(9px,2vw,16px)}
+.scene{isolation:isolate;position:relative;border-radius:16px;border:3px solid #516383;overflow:hidden;height:clamp(90px,min(43vw,33dvh),210px);background:#081328;display:flex;align-items:center;justify-content:flex-end;flex-direction:column;padding:0 2px 10px;box-shadow:0 4px #040916}
+.scene img,.scene:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 44%;z-index:-2}
+.scene:after{content:"";background:linear-gradient(transparent 29%,#010a20dc 77%,#01091c);z-index:-1}
+.scene[aria-pressed=true],.scene:hover{border-color:var(--hue);box-shadow:0 0 12px var(--hue)}
+.scene[aria-pressed=true]:before,.scene:disabled:before{content:"HERE";position:absolute;top:6px;left:6px;border-radius:8px;color:#05152b;letter-spacing:1px;font:13px Lilita;padding:4px 8px;background:var(--hue)}
+.scene:disabled:before{content:"LOADING"}
+.scene b{font:clamp(18px,5vw,30px) Lilita;text-shadow:0 3px 1px #000}
+.scene small{font:600 clamp(11px,2.8vw,16px) Outfit;color:var(--hue)}
+@media(max-height:420px){#chooser h2{margin-bottom:5px}#leave{top:3px}#roomList{gap:7px}.scene{height:31dvh;padding-bottom:4px}.scene b{font-size:18px}.scene small{font-size:12px}}
 </style>
 </head>
 <body><main>
 <canvas id="room" aria-label="Tweak Bot physics workshop. Grab and throw Tweak Bot or any object. Choose a tool to launch it."></canvas>
 <div id="hud">
 <canvas id="logo" width="660" height="236" style="width:330px;height:118px" aria-label="Tweak Bot™ Workshop"></canvas>
+<button id="choose" aria-haspopup="dialog"><svg viewBox="0 0 36 36"><rect x="1" y="1" width="15" height="15" rx="4"/><rect x="20" y="1" width="15" height="15" rx="4"/><rect x="1" y="20" width="15" height="15" rx="4"/><rect x="20" y="20" width="15" height="15" rx="4"/></svg><span><small>ROOMS</small><span id="roomName">Workshop</span></span><i>&rsaquo;</i></button>
 <div id="controls">
 <div id="score"><div><svg viewBox="0 0 32 40"><path d="M16 2 3 24h11l-3 14 19-25H18l6-11Z" fill="#ffb200" stroke="#ffe57a" stroke-width="3" stroke-linejoin="round"/><path d="M16 3 5 22h10l-2 7 10-13h-9l8-13Z" fill="#fff771"/></svg><span id="points">0</span></div><small id="best">BEST 0</small><b id="combo"></b></div>
 <button class="round" id="sound" aria-label="Sound" title="Sound (M)" aria-pressed="true"><svg viewBox="0 0 36 36" fill="white"><path d="M3 12h7L19 5v26l-9-7H3Z"/><path id="waves" stroke="white" stroke-width="3.5" fill="none" stroke-linecap="round" d="M24 12q5 6 0 12M29 7q10 11 0 22"/></svg></button>
 <button class="round" id="slow" aria-label="Slow motion" title="Slow motion (S)" aria-pressed="false"><svg viewBox="0 0 36 36" fill="none" stroke="white" stroke-width="3.4" stroke-linecap="round"><circle cx="18" cy="21" r="12.5"/><path d="M14 3h8m-4 1v4m10 3 3-3M18 21l5-7"/><circle cx="18" cy="21" r="1"/></svg></button>
-<button class="round" id="reset" aria-label="Reset workshop" title="Reset workshop (R)"><svg viewBox="0 0 36 36" fill="white"><path d="M9 10a13 13 0 1 1-3 13" stroke="white" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M3 3v14h14Z"/></svg></button>
+<button class="round" id="reset" aria-label="Reset room" title="Reset room (R)"><svg viewBox="0 0 36 36" fill="white"><path d="M9 10a13 13 0 1 1-3 13" stroke="white" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M3 3v14h14Z"/></svg></button>
 </div>
 <div id="tray" aria-label="Workshop tools"><button id="nextRack" aria-label="More tools"><svg viewBox="0 0 40 42"><path d="M10 6L29 21 10 36" stroke="#63300c" stroke-width="15" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M10 6L29 21 10 36" stroke="white" stroke-width="9" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg><span id="pageNum">1/2</span></button></div><div role="status" id="message"></div>
 </div>
 <div id="load"><img src="assets/tweakfails-icon-192.png" alt="">Warming up the workshop…</div>
+<dialog id="chooser" aria-labelledby="pickTitle"><div id="picker"><h2 id="pickTitle">Choose a room</h2><button id="leave" aria-label="Close">&times;</button><div id="roomList"></div></div></dialog>
 </main>
 <script src="vendor/planck.min.js"></script>
-<script src="studio.js"></script><script src="art.js?v=rack3"></script><script src="workshop.js?v=rack3"></script>
-<script src="game.js?v=rack3"></script>
+<script src="studio.js?v=rooms4"></script><script src="art.js?v=rack3"></script><script src="workshop.js?v=rooms4"></script><script src="rooms.js?v=rooms4"></script>
+<script src="game.js?v=rooms4"></script>
 </body></html>

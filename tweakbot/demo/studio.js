@@ -48,7 +48,7 @@ function logo(){
  });
  textAt('™',310,34,22,'#fff',ink,5,'Outfit');
  rect(57,86,197,28,7,'#0c1c33','#567691',2);stripes(65,95,23,10);stripes(222,95,23,10);
- c.letterSpacing='2px';textAt('WORKSHOP',156,101,20,'#ffeaa1',null);c.letterSpacing='0px';setup(ctx)
+ c.letterSpacing='2px';textAt(zones[zone].name.toUpperCase(),156,101,zone===1?16:20,'#ffeaa1',null);c.letterSpacing='0px';setup(ctx)
 }
 function faceShell(){
  dot(0,1,75,rad(18,-39,119,'#96faff','#1ddcf6','#00acd7','#036699','#03214b'),'#042b50',3);

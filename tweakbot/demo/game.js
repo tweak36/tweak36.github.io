@@ -33,7 +33,7 @@ function msg(str){let el=$('message');el.textContent=str;el.classList.add('show'
 function syncSound(){$('sound').setAttribute('aria-pressed',sound);$('waves').setAttribute('d',sound?'M24 12q5 6 0 12M29 7q10 11 0 22':'M24 13l9 10m0-10-9 10')}
 $('sound').onclick=()=>{sound=!sound;remember('sound',sound?'on':'off');syncSound();wake();chirp(420,690,.14);msg(sound?'Sound on':'Sound off')};
 $('slow').onclick=()=>{wake();slow=!slow;$('slow').classList.toggle('active',slow);$('slow').setAttribute('aria-pressed',slow);chirp(slow?600:160,slow?150:720,.24);msg(slow?'Slow motion  •  ¼ speed':'Normal speed')};
-$('reset').onclick=()=>{if(!ready)return;wake();reset();chirp(220,620,.22);msg('Workshop reset')};
+$('reset').onclick=()=>{if(!ready)return;wake();reset();chirp(220,620,.22);msg(zones[zone].name+' reset')};
 function points(n=0){score+=n;if(score>best){best=score;remember('record',best)}$('points').textContent=score.toLocaleString('en-US');$('best').textContent='BEST '+best.toLocaleString('en-US');$('combo').textContent=combo>1?'×'+combo+' COMBO':''}
 function layout(){
  const w=main.clientWidth,h=main.clientHeight;compact=w/h<.91;
@@ -79,6 +79,7 @@ function spawnRobot(){
 function item(k,x,y,a=0,fromRack=false){
  let b=make('dynamic',x,y,k,a);b.on=fromRack;b.prop=true;b.radius=(toolByKey[k]?.[2]||116)*.5;
  switch(k){
+ case 'snow':case 'slag':shape(b,Circle(47/P),k==='snow'?2.3:1.6,k==='snow'?.86:.59,.27);break;
  case 'ball':shape(b,Circle(41/P),1.1,.89,.26);break;
  case 'bomb':shape(b,Circle(41/P),1.4,.48);b.fuse=1.75;break;
  case 'rocket':box(b,45,100,1.1,.3);b.fuse=2.3;break;
@@ -97,7 +98,7 @@ function item(k,x,y,a=0,fromRack=false){
 function reset(keep=false){
  if(drag)cancelDrag();
  time=0;shake=flash=hitLock=beacon=chain=combo=0;if(!keep){score=0;started=false}points();
- effects=[];arc=activeUntil=lastLaunch=0;world=new World(V(0,23));parts=[];props=[];joints=[];breaking=[];ground=wall(W/2,F+50,W+200,100);
+ effects=[];arc=activeUntil=lastLaunch=0;world=new World(V(0,gravity()));parts=[];props=[];joints=[];breaking=[];ground=wall(W/2,F+50,W+200,100);
  wall(-50,F/2,100,F+1200);wall(W+50,F/2,100,F+1200);const ceiling=wall(W/2,-50,W+200,100);
  spawnRobot();
  const top=compact?Math.min(F*.36,F-337):Math.max(163,Math.min(F*.32,240));
@@ -194,6 +195,7 @@ function explode(b){
  burst(p.x,p.y,32);burst(p.x,p.y,9,'bolt');
  effects.push({x:p.x,y:p.y,type:'boom',vx:0,vy:0,life:.42,d:.42});
  shake=13;flash=.16;beacon=1;noise(.72,.9,1200);chirp(145,26,.6,.29,'triangle');
+ if(zone&&dist(roomFX.light,p)<158)zapLamp();
  if(dist(roomFX.port,p)<212)breakVent(8,-3);
  let near=dist(pos(chest),p)<396;if(near){award(p.x,p.y,120);wakeBot();bot.shock=.72;crack(20,p.x,p.y,chest)}
  for(let target of parts.concat(props)){
@@ -264,7 +266,7 @@ function robotStep(dt){
   let force=fixing?10:19,limit=fixing?23:12;
   let x=clamp((home+dx-p.x)*force/P,-limit,limit),y=clamp((F+dy-p.y)*force/P,-limit,limit);
   let amount=1-Math.exp(-dt*(fixing?30:45));
-  b.setLinearVelocity(V(u.x+(x-u.x)*amount,u.y+(y-u.y)*amount-23*dt));b.setAngularVelocity(clamp(angleWrap(a-b.getAngle())*21,-17,17))
+  b.setLinearVelocity(V(u.x+(x-u.x)*amount,u.y+(y-u.y)*amount-gravity()*dt));b.setAngularVelocity(clamp(angleWrap(a-b.getAngle())*21,-17,17))
  }
  if(fixing&&bot.repair>.58&&(!bot.clearLedge||parts.every(q=>pos(q).y>F-317)||bot.repair>1.45)){
   bot.clearLedge=false;
@@ -329,7 +331,7 @@ function pick(p){
  all.filter(b=>dist(pos(b),p)<b.radius+13).sort((a,b)=>dist(pos(a),p)-dist(pos(b),p))[0]
 }
 function startDrag(e,key,btn){
- if(!ready||drag||e.button>0)return;
+ if(!ready||choosing||drag||e.button>0)return;
  wake();activeUntil=time+6;cursor=scenePoint(e);let p=cursor;
  const body=key?null:pick(p);
  if(!key&&!body){
@@ -404,6 +406,7 @@ function launch(key,p,manual,vx=0,vy=0){
  if(!ready)return;
  started=true;activeUntil=time+6;let target=pos(chest),s=target.x<W*.43?-1:1;
  if(target.x>W*.6)s=1;
+ if(exclusive.has(key))return activateZone(key,manual?p:null);
  if(guns.has(key))return armGun(key,manual?p:null);
  let x=clamp(manual?p.x:target.x-s*Math.min(295,W*.34),65,W-65),y=clamp(manual?p.y:target.y-135,72,F-68);
  const station=['fan','magnet','spring','crate','barrel','anvil','mine','vortex','bumper'].includes(key);
@@ -494,25 +497,33 @@ function switchRack(){
  msg(rackPage?'Tap to fire or drag to aim':'Tap a tool or drag it into the room')
 }
 $('nextRack').onclick=switchRack;
-for(const [i,tool] of tools.entries()){
+function buildRack(){
+ for(const b of rackButtons.splice(0))b.remove();
+ if(rackPage){rackPage=0;$('pageNum').textContent='1/2';$('nextRack').classList.remove('back');$('nextRack').setAttribute('aria-label','More tools')}
+ for(const [i,tool] of roomTools().entries()){
  let [k,label]=tool,btn=document.createElement('button');
  btn.className='tool';btn.title=label+' ('+((i+1)%10)+') • Tap to use or drag into the room';btn.innerHTML='<canvas width="180" height="144"></canvas><span>'+label+'</span>';
+ if(exclusive.has(k)){btn.classList.add('special');btn.style.setProperty('--hue',zones[zone].color)}
  btn.hidden=i>=10;rackButtons.push(btn);
  if(guns.has(k))btn.title=label+' ('+((i+1)%10)+') - Tap to fire or drag to aim';
  $('tray').appendChild(btn);drawToolIcon(btn.firstElementChild,tool);
  bindGrab(btn,k);
  btn.addEventListener('click',e=>{if(e.detail===0){wake();launch(k)}})
 }
+}
+buildRack();
 window.addEventListener('keydown',e=>{
+ if(choosing)return;
  if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||!ready)return;
  let k=e.key.toLowerCase();
- if(/^\d$/.test(k)){wake();launch(tools[rackPage*10+(+k+9)%10][0])}
+ if(/^\d$/.test(k)){wake();launch(roomTools()[rackPage*10+(+k+9)%10][0])}
  if(k==='arrowright'||k==='arrowleft')switchRack();
  if(k==='p'){wake();slam()}if(k==='z'){wake();zap()}if(k==='r')$('reset').click();if(k==='m')$('sound').click();if(k==='s')$('slow').click()
 });
 
 
 function drawRoom(){
+ if(zone)return drawZone();
  let bw=compact?Math.max(W,H*.57):Math.max(W,H*1.19), bh=(F-66)/.748, backdrop=compact?portrait:bg;
  roomFX.pan+=(clamp((pos(chest).x-W/2)*.036,-9,9)-roomFX.pan)*.08;
  const offset=roomFX.pan;
@@ -579,6 +590,7 @@ function drawRobot(){
 }
 function drawProp(b){
  let p=pos(b);
+ if(zone&&b===roomFX.duct)return at(p.x,p.y,b.getAngle(),capsule);
  if(b.k==='vortex')for(let i=0;i<3;i++)at(p.x,p.y,time*5+i*TAU/3,()=>{
   path('M0 -54Q-164 -26 -54 123',null,'#ce96ff99',5);
   path('M-10 -68Q-195 -27 -74 156',null,'#86faffaa',2)
@@ -636,10 +648,10 @@ function render(){
  shadow(chest,92);for(let b of parts)if(pos(b).y>F-90)shadow(b,b.radius*1.7);
  drawChain();drawProp(ball);drawRobot();
  for(let b of props)if(b!==ball)drawProp(b);
- drawArsenal();
- if(!started)guide();
+ drawArsenal();if(zone)zoneFront();
+ if(!started&&!zone)guide();
  if(drag?.key&&drag.moved&&cursor.y<F){
-  if(guns.has(drag.key))sight(cursor);
+  if(guns.has(drag.key)||exclusive.has(drag.key))sight(cursor);
   else{c.globalAlpha=.8;at(cursor.x,cursor.y,0,()=>toolImage(drag.key,time,false));c.globalAlpha=1}
  }
  if(drag?.joint){
@@ -653,6 +665,7 @@ function render(){
 let acc=0,prevTime=0;
 function frame(now){
  let dt=prevTime?Math.min((now-prevTime)/1000,.067):.016;prevTime=now;
+ if(choosing){requestAnimationFrame(frame);return}
  acc+=dt*(slow?.25:1);
  while(acc>=1/90){physics(1/90);acc-=1/90}
  render();requestAnimationFrame(frame)
@@ -683,7 +696,7 @@ function resizeRoom(){
 }
 window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(resizeRoom,160)});
 Promise.all([loadImage(bg,'assets/workshop.png'),loadImage(portrait,'assets/portrait.png'),loadImage(brand,'assets/tweakfails-wordmark-160h-tm.png'),document.fonts.load('32px Lilita'),document.fonts.ready]).then(()=>{
- syncSound();logo();layout();reset();ready=true;render();$('load').remove();requestAnimationFrame(frame)
+ syncSound();logo();layout();reset();setupRooms();ready=true;render();$('load').remove();requestAnimationFrame(frame)
 }).catch(err=>{$('load').textContent='Workshop could not load. Please reload.';console.error(err)});
 
 
