@@ -94,16 +94,16 @@ function item(k,x,y,a=0,fromRack=false){
  props.push(b);return b
 }
 function reset(keep=false){
- if(drag){drag.btn?.classList.remove('hot');drag=null}
+ if(drag)cancelDrag();
  time=0;shake=flash=hitLock=beacon=chain=combo=0;if(!keep){score=0;started=false}points();
  effects=[];arc=activeUntil=lastLaunch=0;world=new World(V(0,23));parts=[];props=[];joints=[];breaking=[];ground=wall(W/2,F+50,W+200,100);
- wall(-50,F/2,100,F+200);wall(W+50,F/2,100,F+200);wall(W/2,-50,W+200,100);
+ wall(-50,F/2,100,F+1200);wall(W+50,F/2,100,F+1200);const ceiling=wall(W/2,-50,W+200,100);
  spawnRobot();
  const top=compact?Math.min(F*.36,F-337):Math.max(163,Math.min(F*.32,240));
  press=make('kinematic',compact?87:W*.148,top,'press');press.top=top;press.clock=0;box(press,141,46,0,.35);
  coil={x:W*(compact?.83:.868),y:compact?F-292:(F-66)*.59};
  anchor={x:W*(compact?.86:.767),y:0};let hang=Math.min(F*.45,F-315);
- ball=item('wreck',anchor.x,hang);ball.short=hang;ball.lengthPx=hang;ball.until=0;ball.chain=world.createJoint(new DistanceJoint({length:hang/P},ground,ball,v(anchor.x,0),ball.getPosition()));
+ ball=item('wreck',anchor.x,hang);ball.short=hang;ball.lengthPx=hang;ball.until=0;ball.chain=world.createJoint(new DistanceJoint({length:hang/P},ceiling,ball,v(anchor.x,0),ball.getPosition()));
  if(compact){
   item('crate',65,F-45);item('barrel',66,F-144);item('spring',W-85,F-43);
   item('ball',168,F-43)
@@ -115,7 +115,7 @@ function reset(keep=false){
  }
  world.on('pre-solve',collision);cursor={x:W/2+110,y:F-220}
 }
-function wakeBot(){bot.mode='loose';bot.loose=0;for(let b of parts)b.setAwake(true)}
+function wakeBot(){bot.mode='loose';bot.loose=bot.settled=0;for(let b of parts)b.setAwake(true)}
 function damage(b,speed){
  if(!b.prop)return;
  if((b.k==='crate'&&speed>10.3)||(b.k==='barrel'&&speed>8)||(b.k==='rocket'&&b.on&&speed>7&&time-b.born>.15))b.destroy=true;
@@ -148,7 +148,7 @@ function award(x,y,value){
  effects.push({type:'points',x:clamp(x,70,W-70),y:clamp(y,146,F-35),vy:-118,vx:rand(-36,36),life:.8,d:.8,caption:'+'+n})
 }
 function crack(speed,x,y,b){
- if(speed<18||time-bot.lastBreak<2||bot.mode==='repair')return;
+ if(drag?.body?.robot||speed<18||time-bot.lastBreak<2||bot.mode==='repair')return;
  let e=joints.find(e=>e.j&&e.b===b&&['hand','boot','wrist','arm'].includes(b.k))||joints.find(e=>e.j&&e.b.k==='wrist'&&e.b.side===(x<pos(chest).x?-1:1));
  if(!e)return;
  world.destroyJoint(e.j);e.j=null;bot.lastBreak=time;bot.dizzy=1.35;
@@ -217,14 +217,14 @@ function robotStep(dt){
  bot.hold=!!drag?.body?.robot;bot.flying=Math.abs(chest.getLinearVelocity().y)>4;
  let h=pos(head),k=Math.max(55,dist(cursor,h));bot.look={x:(cursor.x-h.x)/k,y:(cursor.y-h.y)/k};
  if(bot.mode==='loose'){
+  if(bot.hold){bot.loose=bot.settled=0;return}
   bot.loose+=dt;
-  if(!bot.hold&&bot.loose>2.2&&(chest.getLinearVelocity().length()<3.5||bot.loose>4.5)){
+  // Wait for the ragdoll to settle. Crossing the top of a throw isn't a landing.
+  const still=chest.getLinearVelocity().length()<2.7&&head.getLinearVelocity().length()<3.3;
+  bot.settled=still?(bot.settled||0)+dt:0;
+  if(bot.loose>2.65&&(bot.settled>.38||bot.loose>7&&still)){
    bot.mode='repair';bot.repair=0;home=clamp(center.x,113,W-113);
-   const occupied=x=>props.some(b=>b!==ball&&Math.abs(pos(b).x-x)<143&&pos(b).y>F-285);
-   if(occupied(home)){
-    let clear=[];for(let x=107;x<W-106;x+=26)if(!occupied(x))clear.push(x);
-    home=clear.sort((a,b)=>Math.abs(a-home)-Math.abs(b-home))[0]||W/2
-   }
+   // Stand up at the landing spot. The repair motor nudges loose props aside.
    chirp(240,790,.42,.05,'sine')
   }else return
  }
@@ -329,31 +329,52 @@ function startDrag(e,key,btn){
   if(p.y<F){started=true;burst(p.x,p.y,5);chirp(180,95,.11);for(let b of parts)if(dist(pos(b),p)<168){wakeBot();impulse(b,(pos(b).x-p.x)*.08,-6)}}
   return
  }
- e.preventDefault();main.setPointerCapture(e.pointerId);
+ e.preventDefault();
+ const owner=e.currentTarget||main;
+ if(!e.nativeTouch){try{owner.setPointerCapture(e.pointerId)}catch{ /* Window listeners still receive the gesture. */ }}
  started=true;
- drag={id:e.pointerId,body,key,btn,from:p,last:p,stamp:performance.now(),vx:0,vy:0,moved:false};
+ drag={id:e.pointerId,body,key,btn,owner,from:p,last:p,samples:[{...p,t:eventTime(e)}],moved:false};
  if(key){btn.classList.add('hot');chirp(410,710,.095);return}
  if(body.robot)wakeBot();
  if(body.k==='spring')body.bursts=2;
  drag.joint=world.createJoint(new MouseJoint({maxForce:Math.max(1750,body.getMass()*650),frequencyHz:11,dampingRatio:.86},ground,body,v(p.x,p.y)));
  body.setAwake(true);chirp(body.robot?460:250,body.robot?760:420,.075)
 }
+function eventTime(e){return Number.isFinite(e.timeStamp)?e.timeStamp:performance.now()}
+function sampleDrag(p,t){
+ const {samples,from,last}=drag;
+ if(dist(p,from)>9)drag.moved=true;
+ // Repeated coordinates during finger lift must not erase the swipe.
+ if(dist(p,last)<1.5)return;
+ t=Math.max(t,samples[samples.length-1].t);
+ samples.push({...p,t});drag.last=p;
+ while(samples.length>2&&samples[1].t<t-85)samples.shift();
+ if(samples.length>32)samples.shift()
+}
+function throwSpeed(d,now){
+ const a=d.samples,end=a[a.length-1];
+ const fade=clamp((160-(now-end.t))/100,0,1);
+ if(a.length<2||!fade)return {vx:0,vy:0};
+ // Estimate velocity from the recent path, independent of event rate.
+ let first=a.length-2;
+ while(first>0&&end.t-a[first].t<72)first--;
+ const base=a[first],ms=clamp(end.t-base.t,14,125);
+ let vx=(end.x-base.x)*1000/(P*ms),vy=(end.y-base.y)*1000/(P*ms);
+ const gain=fade*Math.min(d.body?.robot?1.26:1,36/Math.max(.01,Math.hypot(vx,vy)));
+ return {vx:vx*gain,vy:vy*gain}
+}
 function pointerMove(e){
  if(drag&&e.pointerId!==drag.id)return;
  cursor=scenePoint(e);if(!drag)return;
  activeUntil=time+6;
- let t=performance.now(),dt=clamp((t-drag.stamp)*.001,.006,.09);
- if(dist(cursor,drag.from)>9)drag.moved=true;
- drag.vx=drag.vx*.42+.58*(cursor.x-drag.last.x)/dt/P;
- drag.vy=drag.vy*.42+.58*(cursor.y-drag.last.y)/dt/P;
- drag.last=cursor;drag.stamp=t
+ sampleDrag(cursor,eventTime(e))
 }
 function cancelDrag(){
  if(!drag)return;
  if(drag.joint)world.destroyJoint(drag.joint);
  if(drag.btn)drag.btn.classList.remove('hot');
- if(main.hasPointerCapture(drag.id))main.releasePointerCapture(drag.id);
- drag=null
+ const {owner,id}=drag;drag=null;
+ if(typeof id==='number'&&owner.hasPointerCapture?.(id))owner.releasePointerCapture(id)
 }
 function activate(b){
  if(b.k==='spring')b.bursts=2;
@@ -391,33 +412,62 @@ function launch(key,p,manual,vx=0,vy=0){
 function release(e){
  if(!drag||drag.id!==e.pointerId)return;
  let p=scenePoint(e),d=drag;activeUntil=time+6;
- if(dist(p,d.last)>1)pointerMove(e);
- let fading=clamp(1-(performance.now()-d.stamp-22)/100,0,1);
- let vx=clamp(d.vx*fading,-35,35),vy=clamp(d.vy*fading,-35,35);
+ sampleDrag(p,eventTime(e));
+ let {vx,vy}=throwSpeed(d,eventTime(e));
  cancelDrag();
  if(d.key){launch(d.key,p,d.moved&&p.y<F,vx,vy);return}
  let b=d.body;if(!d.moved){activate(b);return}
  if(b.robot){wakeBot();bot.shock=.32}
  if(Math.hypot(vx,vy)>1.5){
-  let power=b.robot?1.12:1;
   for(let q of b.robot?parts:[b]){
-   let u=q.getLinearVelocity();let f=q===b?.95:.78;q.setLinearVelocity(V(u.x*(1-f)+vx*f*power,u.y*(1-f)+vy*f*power))
+   let u=q.getLinearVelocity();let f=q===b?.98:.91;q.setLinearVelocity(V(u.x*(1-f)+vx*f,u.y*(1-f)+vy*f))
   }
   noise(.19,.18,1500)
  }
  if(b.k==='fan'||b.k==='magnet')activate(b)
 }
-canvas.addEventListener('pointerdown',e=>startDrag(e));
-main.addEventListener('pointermove',pointerMove);
-main.addEventListener('pointerup',release);
-main.addEventListener('lostpointercapture',e=>{if(drag?.id===e.pointerId)cancelDrag()});
-main.addEventListener('pointercancel',cancelDrag);
+// Keep a single touch identifier from first contact through lift on Safari.
+// Native touch events retain the original target even outside the canvas.
+const nativeTouches='ontouchstart' in window;
+function touchInput(e,t){
+ return {pointerId:'touch-'+t.identifier,nativeTouch:true,clientX:t.clientX,clientY:t.clientY,
+  timeStamp:e.timeStamp,preventDefault:()=>{if(e.cancelable)e.preventDefault()}}
+}
+function bindGrab(el,key){
+ el.addEventListener('pointerdown',e=>{
+  if(!nativeTouches||e.pointerType!=='touch')startDrag(e,key,el)
+ });
+ if(nativeTouches)el.addEventListener('touchstart',e=>{
+  if(e.cancelable)e.preventDefault();
+  const t=e.changedTouches[0];if(t)startDrag(touchInput(e,t),key,el)
+ },{passive:false})
+}
+bindGrab(canvas);
+if(nativeTouches){
+ for(const type of ['touchmove','touchend','touchcancel']){
+  main.addEventListener(type,e=>{
+   if(!drag)return;
+   for(let i=0;i<e.changedTouches.length;i++){
+    const t=touchInput(e,e.changedTouches[i]);if(drag.id!==t.pointerId)continue;
+    t.preventDefault();
+    if(type==='touchmove')pointerMove(t);
+    else if(type==='touchend')release(t);
+    else cancelDrag();
+    break
+   }
+  },{passive:false})
+ }
+}
+window.addEventListener('pointermove',pointerMove);
+window.addEventListener('pointerup',release);
+window.addEventListener('pointercancel',e=>{if(drag?.id===e.pointerId)cancelDrag()});
+window.addEventListener('blur',cancelDrag);
 main.addEventListener('contextmenu',e=>e.preventDefault());
 for(const [i,tool] of tools.entries()){
  let [k,label]=tool,btn=document.createElement('button');
  btn.className='tool';btn.title=label+' ('+((i+1)%10)+') • Tap to use or drag into the room';btn.innerHTML='<canvas width="180" height="144"></canvas><span>'+label+'</span>';
  $('tray').appendChild(btn);drawToolIcon(btn.firstElementChild,tool);
- btn.addEventListener('pointerdown',e=>startDrag(e,k,btn));
+ bindGrab(btn,k);
  btn.addEventListener('click',e=>{if(e.detail===0){wake();launch(k)}})
 }
 window.addEventListener('keydown',e=>{
@@ -556,7 +606,29 @@ function frame(now){
 }
 document.addEventListener('visibilitychange',()=>{prevTime=0;cancelDrag()});
 let resizeTimer;
-window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(ready){layout();reset(true)}},160)});
+function resizeRoom(){
+ if(!ready||!main.clientWidth||!main.clientHeight)return;
+ if(Math.abs(W*S-main.clientWidth)<.5&&Math.abs(H*S-main.clientHeight)<.5)return;
+ if(drag){resizeTimer=setTimeout(resizeRoom,150);return}
+ const oldW=W,oldF=F,wasCompact=compact;
+ layout();
+ // A mobile address bar changes height without a rotation. Keep the same
+ // world and translate its floor instead of restarting the workshop.
+ if(wasCompact!==compact||Math.abs(oldW-W)>.5){reset(true);return}
+ const dy=F-oldF;
+ if(!dy)return;
+ ground.setTransform(v(W/2,F+50),0);
+ for(const b of [...parts,...props]){
+  if(b===ball)continue;
+  const p=pos(b);
+  b.setTransform(v(p.x,Math.max(b.radius||24,p.y+dy)),b.getAngle());
+  b.setAwake(true)
+ }
+ for(const fx of effects)fx.y+=dy;
+ coil.y=compact?F-292:(F-66)*.59;
+ ball.short=Math.min(F*.45,F-315)
+}
+window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(resizeRoom,160)});
 Promise.all([loadImage(bg,'assets/workshop.png'),loadImage(portrait,'assets/portrait.png'),loadImage(brand,'assets/tweakfails-wordmark-160h-tm.png'),document.fonts.load('32px Lilita'),document.fonts.ready]).then(()=>{
  syncSound();logo();layout();reset();ready=true;render();$('load').remove();requestAnimationFrame(frame)
 }).catch(err=>{$('load').textContent='Workshop could not load. Please reload.';console.error(err)});
