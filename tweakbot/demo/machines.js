@@ -292,7 +292,20 @@ function wallArt(hp){
  c.restore()
 }
 function drawBreaches(){
+ // The repair is part of the glass. It stays in the background even after the
+ // oldest damage marks roll off the list, and never draws over the rescued bot.
+ const {seal,flight}=roomFX.secret;
+ if(seal&&(!flight||flight.t>=1.34)){
+  at(seal.u*W,seal.v*F,seal.angle,()=>{
+   sprite('mendedGlass',148,132,()=>{
+    const d='M-65 -25L-47 -18L-39 -20L-15 0L-5 -4L7 8L30 3L41 15L60 17M-15 0L-13 19L-23 30L-24 46M7 8L18 -11L13 -29L25 -48M-13 19L0 26L6 36M18 -11L34 -19';
+    path(d,null,'#18103b88',3.2);
+    at(0,-1,0,()=>path(d,null,'#b2f4ffaa',1.5))
+   })
+  })
+ }
  for(const m of roomFX.breaches){
+  if(m===seal)continue;
   const s=m.hp===2?.44:m.hp===1?.72:1.12;
   at(m.u*W,m.v*F,m.angle,()=>{
    sprite('breach'+zone+m.hp,214,214,()=>wallArt(m.hp));

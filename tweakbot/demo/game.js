@@ -544,6 +544,7 @@ function drawRoom(){
  c.drawImage(backdrop,0,0,backdrop.width,backdrop.height*.75,(W-bw)/2,-4,bw,bh*.75+4);
  c.drawImage(backdrop,0,backdrop.height*.75-1,backdrop.width,backdrop.height*.25+1,(W-bw)/2,bh*.75-1,bw,H-bh*.75+4);
  rect(-4,0,W+8,H,0,vgrad(0,H,['#02092658','#010c211f','#020e2305','#0309280a','#040f2755']));
+ workshopAir(bw,bh);
  let sy=compact?F-431:bh*.26;
  let logoW=compact?238:Math.min(W*.17,200);
  c.save();c.globalAlpha=.94;
@@ -551,7 +552,7 @@ function drawRoom(){
  c.restore();
  c.restore();
  // Warm dust motes and flashing factory beacons.
- for(let i=0;i<44;i++){
+ if(!lessMotion?.matches)for(let i=0;i<24;i++){
   let x=W*(.5+.17*Math.sin(113*i+time*.13)),y=(i*143.73+time*16)%(F*.78);
   dot(x,y,1.2+.55*Math.sin(i),`rgba(255,237,170,${.24+.2*Math.cos(i+time*2)})`)
  }

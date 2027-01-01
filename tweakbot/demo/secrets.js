@@ -154,12 +154,6 @@ function flightScene(){
 }
 function secretOverlay(){
  const s=roomFX.secret,q=s.sequence;
- if(s.seal&&(!s.flight||s.flight.t>1.32)){
-  at(s.seal.u*W,s.seal.v*F,0,()=>{
-   for(let i=0;i<6;i++)at(0,0,i*TAU/6,()=>path('M-35 -60H35L10 -18H-10Z',vgrad(-60,42,['#496b9b','#183357','#0a1631']),ink,2));
-   dot(0,0,24,ink,'#68fff9',3);path('M-10 0L-3 8L12 -8',null,'#87ffd4',5)
-  })
- }
  if(!q)return;
  if(zone===0){
   const nodes=[coil,roomFX.port,pos(ball),roomFX.light,pos(chest)];

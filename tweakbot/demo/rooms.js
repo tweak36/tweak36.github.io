@@ -246,13 +246,7 @@ function drawZone(){
  c.drawImage(img,0,top,w,floor-top,offset,-2,width,F+2);
  c.drawImage(img,0,floor-1,w,h-floor+1,offset,F-1,width,H-F+4);
  rect(0,0,W,H,0,vgrad(0,H,['#00072277','#010a2210','#05082c25','#00061c60']));
- for(let i=1;i<34;i++){
-  const q=(time*(.08+i%5*.013)+i*.731)%1;
-  let x=(W*i*.618)%W+Math.sin(time*1.7+i)*19,y=F*(zone===2?q:1-q);
-  c.globalAlpha=.75*Math.sin(q*Math.PI);
-  if(zone===3)star(x,y,2+i%5,z.color);else dot(x,y,1+i%4,zone===1?'#ffdf5c':'#edffff')
- }
- c.globalAlpha=1
+ zoneAir(offset,width,top,floor)
 }
 function capsule(){
  const col=zones[zone].color;
