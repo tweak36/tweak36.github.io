@@ -206,7 +206,7 @@ function pendulumHit(x,y){
  if(zone===1){
   burst(x,y,26);zoneHit({x,y},97,pos(chest).x>x?13:-13,-10,55);noise(.25,.2,1800)
  }else if(zone===2){
-  burst(x,y,22,'shard');roomFX.ice=.84;chirp(620,1700,.38,.07)
+  burst(x,y,22,'shard');roomFX.ice=.84;signalSecret('cold');chirp(620,1700,.38,.07)
  }else{
   zoneEffect('wave',{x,y},.42,{size:213});
   zoneHit({x,y},122,pos(chest).x>x?17:-17,-14,80);chirp(980,120,.35)
@@ -229,7 +229,7 @@ function reserveSlot(){
  const b=props.find(q=>safe(q)&&q.tidy&&q.rest>1)||props.find(q=>safe(q)&&q.tidy)||props.find(safe);
  if(b)remove(b)
 }
-function fracture(x,y,power=1){
+function fracture(x,y,power=1,aimed=false){
  const list=roomFX.breaches;
  // Anchor fractures to the visible wall and deck so an address bar resize preserves them.
  const u=clamp(x,22,W-22)/W,v=clamp(y,44,F-30)/F;
@@ -239,9 +239,12 @@ function fracture(x,y,power=1){
   h={u,v,angle:rand(0,TAU),hp:3,next:0};
   list.push(h)
  }
- if(!h.hp||h.next>time)return;
+ if(!h.hp){if(aimed)trySpacewalk(h);return}
+ if(h.next>time)return;
  h.next=time+.10;h.hp=Math.max(0,h.hp-power);
  if(h.hp)return;
+ if(aimed)trySpacewalk(h);
+ if(roomFX.secret.flight)return;
  const p={x:h.u*W,y:h.v*F};
  burst(p.x,p.y,17,zone===2?'shard':'bolt');noise(.4,.19,zone===2?4600:960);
  shake=Math.max(5,shake);
@@ -256,7 +259,7 @@ function leaks(dt){
    const p=pos(b),d=dist(p,f);
    if(d>185||b===drag?.body||b===ball)continue;
    if(b.robot&&bot.mode==='idle')wakeBot();
-   if(zone===2&&b.robot&&!f.frozen){roomFX.ice=.52;f.frozen=true}
+   if(zone===2&&b.robot&&!f.frozen){roomFX.ice=.52;f.frozen=true;signalSecret('cold')}
    if(zone===3)impulse(b,(f.x-p.x)*dt*.41,(f.y-p.y)*dt*.41);
    else impulse(b,(p.x-f.x)*dt*.32,-dt*(zone===1?61:40))
   }

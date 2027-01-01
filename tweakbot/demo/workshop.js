@@ -91,7 +91,7 @@ function gadgetArt(k){
  }
 }
 function roomSetup(){
- roomFX={breaches:[],leaks:[],fields:[],shots:[],guns:[],marks:[],steam:0,ice:0,shock:0,lampCD:0,soundLock:0,pan:0};
+ roomFX={secret:freshSecret(),breaches:[],leaks:[],fields:[],shots:[],guns:[],marks:[],steam:0,ice:0,shock:0,lampCD:0,soundLock:0,pan:0};
  placeFittings();
  let d=roomFX.duct=make('static',roomFX.port.x,roomFX.port.y,'duct');
  box(d,146,44,1.3,.42);d.radius=74
@@ -109,13 +109,13 @@ function breakVent(dx,dy){
  reserveSlot();d.tidy=true;
  d.setType('dynamic');d.prop=true;d.born=time;props.push(d);
  impulse(d,dx||5,dy||2);d.setAngularVelocity(-6);
- if(zone)rupture();else r.steam=3.4;shake=7;burst(r.port.x,r.port.y,17,'bolt');clang(.7);noise(.8,.32,3600);
+ if(zone)rupture();else{r.steam=3.4;signalSecret('steam')}shake=7;burst(r.port.x,r.port.y,17,'bolt');clang(.7);noise(.8,.32,3600);
 }
 function zapLamp(){
  const r=roomFX,l=r.light;
  if(r.lampCD>0)return;
  if(zone)return wreckCeiling();
- r.shock=.49;r.lampCD=1.25;
+ signalSecret('power');r.shock=.49;r.lampCD=1.25;
  wakeBot();bot.shock=.59;bot.dizzy=1.15;
  const s=pos(chest).x>l.x?1:-1;
  for(const p of parts)p.setLinearVelocity(V(s*rand(5,9),rand(12,18)));
@@ -127,6 +127,7 @@ function bounce(s,b){
  if(b.robot&&drag?.body?.robot){drag.onSpring=s;return}
  let p=pos(s);
  if(b.robot)wakeBot();
+ if(zone===1&&b.robot)signalSecret('heat');
  s.pulse=.44;s.cool=time+.31;s.bursts=(s.bursts??3)-1;lastLaunch=time;
  const speed=clamp(Math.sqrt(2*23*(F-80)/P)*1.16,23,38);
  const drift=clamp((W/2-pos(b).x)/37,-9,9);
@@ -199,12 +200,12 @@ function hitShot(s,b){
  if(k==='salvo'){
   explode({k:'salvo',getPosition:()=>v(x,y)});smashMark(x,y);return
  }
- if(!b){fracture(x,y,k==='laser'?2:1);smashMark(x,y);return}
+ if(!b){fracture(x,y,k==='laser'?2:1,!s.auto);smashMark(x,y);return}
  if(b.robot){
   const power={laser:25,pulse:5,scatter:9,frost:4}[k];
   wakeBot();bot.shock=.5;
   if(k==='frost'){
-   roomFX.ice=1.45;chirp(690,1980,.45,.08);starBurst(x,y);
+   roomFX.ice=1.45;if(zone===2)signalSecret('cold');chirp(690,1980,.45,.08);starBurst(x,y);
    for(let q of parts){q.setLinearVelocity(V(s.dx*3,-2));q.setAngularVelocity(0)}
   }else{
    if(roomFX.ice>0){roomFX.ice=0;burst(x,y,19,'shard');chirp(1880,330,.3)}
@@ -399,6 +400,7 @@ function drawArsenal(){
 
 function drawCastShadows(){
  const l=roomFX.light;
+ if(roomFX.secret.flight)return;
  // Window light on the wall, small cast shadows and a moving reflection on the steel floor.
  c.save();
  const lit=roomFX.shock>0;

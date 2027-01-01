@@ -130,6 +130,7 @@ function collision(contact){
  // Return through a ledge only when the robot has come to rest above it.
  if((a.robot||b.robot)){
   let block=a.robot?b:a;
+  if(roomFX.secret.safeUntil>time&&block.k!=='wall'){contact.setEnabled(false);return}
   if(block.k!=='wall'&&(bot.mode==='repair'||bot.clearLedge)&&!drag?.body?.robot){
    contact.setEnabled(false);return
   }
@@ -180,6 +181,7 @@ function hitEvents(){
   if(victim){
    if(bot.mode==='idle')wakeBot();
    gadgetImpact(a===victim?b:a,victim,x,y);
+   if(zone===2&&[a.k,b.k].some(k=>k==='snow'||k==='ball'||k==='wreck'))signalSecret('smash');
    if(zone&&(a===ball||b===ball))pendulumHit(x,y);
    bot.shock=.48;if(speed>12)bot.dizzy=.85;
    if(speed>14)smashMark(x,y);
@@ -313,6 +315,8 @@ function gadgets(dt){
  }
 }
 function physics(dt){
+ if(roomFX.secret.flight){stepFlight(dt);return}
+ secretStep(dt);
  time+=dt;chain-=dt;
  if(chain<=0&&combo){combo=0;points()}
  if(drag?.joint)drag.joint.setTarget(v(clamp(cursor.x,6,W-6),clamp(cursor.y,8,F)));
@@ -338,7 +342,7 @@ function pick(p){
  all.filter(b=>dist(pos(b),p)<b.radius+13).sort((a,b)=>dist(pos(a),p)-dist(pos(b),p))[0]
 }
 function startDrag(e,key,btn){
- if(!ready||choosing||drag||e.button>0)return;
+ if(!ready||choosing||drag||e.button>0||roomFX.secret.flight)return;
  wake();activeUntil=time+6;cursor=scenePoint(e);let p=cursor;
  const body=key?null:pick(p);
  if(!key&&!body){
@@ -347,7 +351,7 @@ function startDrag(e,key,btn){
   if(Math.abs(p.x-pos(press).x)<79&&Math.abs(p.y-pos(press).y)<57){slam();return}
   if(dist(p,coil)<54){zap();return}
   if(Math.abs(p.x-anchor.x)<38&&p.y<pos(ball).y){activate(ball);started=true;return}
-  if(p.y<F){started=true;fracture(p.x,p.y);burst(p.x,p.y,5);chirp(180,95,.11);for(let b of parts)if(dist(pos(b),p)<168){wakeBot();impulse(b,(pos(b).x-p.x)*.08,-6)}}
+  if(p.y<F){started=true;fracture(p.x,p.y,1,true);if(roomFX.secret.flight)return;burst(p.x,p.y,5);chirp(180,95,.11);for(let b of parts)if(dist(pos(b),p)<168){wakeBot();impulse(b,(pos(b).x-p.x)*.08,-6)}}
   return
  }
  e.preventDefault();
@@ -406,12 +410,12 @@ function activate(b){
   b.charge=3.8;b.on=true;chirp(110,640,.5,.05,'triangle')
  }else if(b.k==='bomb'||b.k==='barrel'||b.k==='mine'){b.countdown=.09}
  else if(b.k==='rocket')b.on=true;
- else if(b.k==='wreck'){b.until=time+3;b.swing=time+.25;clang(1.2)}
+ else if(b.k==='wreck'){b.until=time+3;b.swing=time+.25;clang(1.2);if(zone===1)signalSecret('spin')}
  else if(b.robot){wakeBot();bot.shock=.55;for(let q of parts)impulse(q,rand(-2,2),-6.2);impulse(b,rand(-6,6),-12);boing()}
  else{let side=pos(b).x<W/2?1:-1;impulse(b,6*side,-11);b.setAngularVelocity(6*side);boing()}
 }
 function launch(key,p,manual,vx=0,vy=0){
- if(!ready)return;
+ if(!ready||roomFX.secret.flight)return;
  started=true;activeUntil=time+6;let target=pos(chest),s=target.x<W*.43?-1:1;
  if(target.x>W*.6)s=1;
  if(exclusive.has(key))return activateZone(key,manual?p:null);
@@ -657,10 +661,11 @@ function render(){
  if(shake>.5){c.translate(rand(-shake,shake),rand(-shake,shake));c.translate(W/2,H/2);c.scale(1+shake*.003,1+shake*.003);c.translate(-W/2,-H/2)}
  drawRoom();drawFittings();drawCastShadows();drawMachinery();
  for(let b of props)shadow(b,b.radius*1.45);
- shadow(chest,92);for(let b of parts)if(pos(b).y>F-90)shadow(b,b.radius*1.7);
- drawChain();drawProp(ball);drawRobot();
+ if(!roomFX.secret.flight){shadow(chest,92);for(let b of parts)if(pos(b).y>F-90)shadow(b,b.radius*1.7)}
+ drawChain();drawProp(ball);if(!roomFX.secret.flight)drawRobot();
  for(let b of props)if(b!==ball)drawProp(b);
- drawArsenal();if(zone)zoneFront();
+ if(roomFX.secret.flight)flightScene();else{drawArsenal();if(zone)zoneFront()}
+ secretOverlay();
  if(!started&&!zone)guide();
  if(drag?.key&&drag.moved&&cursor.y<F){
   if(guns.has(drag.key)||exclusive.has(drag.key))sight(cursor);
@@ -670,7 +675,7 @@ function render(){
   let p=drag.joint.getAnchorB();line(cursor.x,cursor.y,p.x*P,p.y*P,'#bdffffaf',3);
   dot(cursor.x,cursor.y,14,'#66ffff29','#bffcff',2)
  }
- drawFx();
+ if(!roomFX.secret.flight)drawFx();
  if(flash>0){c.globalAlpha=flash;rect(-10,-10,W+20,H+20,0,'#ffb738');c.globalAlpha=1}
  c.restore()
 }
@@ -678,7 +683,7 @@ let acc=0,prevTime=0;
 function frame(now){
  let dt=prevTime?Math.min((now-prevTime)/1000,.067):.016;prevTime=now;
  if(choosing){requestAnimationFrame(frame);return}
- acc+=dt*(slow?.25:1);
+ acc+=dt*(slow&&!roomFX.secret.flight?.25:1);
  while(acc>=1/90){physics(1/90);acc-=1/90}
  render();requestAnimationFrame(frame)
 }
@@ -713,12 +718,14 @@ Promise.all([loadImage(bg,'assets/workshop.png'),loadImage(portrait,'assets/port
 
 
 function slam(){
- if(press.clock>0)return;
+ if(press.clock>0||roomFX.secret.flight)return;
+ if(zone===2)signalSecret('smash');
  started=true;activeUntil=time+6;press.clock=.001;
  chirp(550,80,.33,.07,'triangle');noise(.35,.19,1100)
 }
 function zap(){
- if(arc>0)return;
+ if(arc>0||roomFX.secret.flight)return;
+ if(!zone)signalSecret('power');
  started=true;activeUntil=time+6;if(zone)return machineStrike();
  arc=.42;wakeBot();bot.shock=.7;bot.dizzy=1;
  let p=pos(chest);

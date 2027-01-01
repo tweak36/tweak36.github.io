@@ -129,7 +129,10 @@ function smashZone(p){
 function activateZone(k,aim){
  const t=pos(chest),p=aim?{x:clamp(aim.x,20,W-20),y:clamp(aim.y,20,F-20)}:t;
  const s=p.x<W*.5?-1:1;
- if(aim){smashZone(p);if(k!=='warp')fracture(p.x,p.y,1)}
+ if(aim){smashZone(p);if(k!=='warp')fracture(p.x,p.y,1,true)}
+ if(roomFX.secret.flight)return;
+ if(zone===1&&['geyser','slag'].includes(k))signalSecret('heat');
+ if(zone===2&&['snow','spike'].includes(k))signalSecret('smash');
  if(k==='snow'||k==='slag'){
   reserveSlot();
   const x=p.x-s*Math.min(340,W*.4),y=clamp(p.y-45,60,F-54),a=Math.atan2(p.y-y,p.x-x);
@@ -214,7 +217,7 @@ function zoneStep(dt){
    }
   }else if(f.k==='drift'){
    const inRange=Math.abs(f.y-p.y)<196&&(!f.pipe||p.x>f.x);
-   if(!f.hit&&inRange){f.hit=true;wakeBot();r.ice=.7;award(p.x,p.y,60);chirp(720,1990,.3)}
+   if(!f.hit&&inRange){f.hit=true;wakeBot();r.ice=.7;signalSecret('cold');award(p.x,p.y,60);chirp(720,1990,.3)}
    if(inRange&&f.hit&&r.ice<=0)for(const q of parts)impulse(q,dt*f.s*52,-dt*39);
    for(const b of props)if(Math.abs(pos(b).y-f.y)<123)impulse(b,dt*39*f.s,-dt*18)
   }else if(f.k==='ufo'||f.k==='vacuum'){
