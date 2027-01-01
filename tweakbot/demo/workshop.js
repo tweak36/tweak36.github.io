@@ -52,6 +52,7 @@ function drawGun(k){
  bolt(-42,-7,3)
 }
 function gadgetArt(k){
+ if(toySpecs.has(k))return toyArt(k);
  if(exclusive.has(k))return zoneArt(k);
  if(guns.has(k)){drawGun(k);return}
  if(k==='anvil'){
@@ -142,6 +143,7 @@ function smashMark(x,y){
  if(a.length>9)a.shift()
 }
 function addGadget(b,k){
+ if(toySpecs.has(k))return makeToy(b,k);
  switch(k){
  case 'anvil':box(b,107,78,4.1,.12);break;
  case 'saw':shape(b,Circle(48/P),1.8,.45);b.setAngularVelocity(20);break;
@@ -152,6 +154,7 @@ function addGadget(b,k){
  }
 }
 function gadgetImpact(o,body,x,y){
+ if(o.toy)return toyImpact(o,body,x,y);
  if(o.k==='bumper'&&time>=(o.next||0)){
   o.next=time+.25;o.pulse=.3;boing();starBurst(x,y);
   let dx=pos(body).x-pos(o).x;
@@ -284,6 +287,7 @@ function extrasStep(dt){
  }
  for(let b of props){
   if(b===drag?.body)continue;
+  if(b.toy)toyStep(b,dt);
   if(b.k==='saw'&&time-b.born<3.6)b.setAngularVelocity(22);
   if(b.k==='bumper'&&time-b.born<2.7&&b.on&&!b.next&&b!==drag?.body){
    let dx=pos(chest).x-pos(b).x;

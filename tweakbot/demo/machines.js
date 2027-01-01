@@ -1,11 +1,11 @@
 'use strict';
 // The rack and world use the same skins. Keep the Workshop's original art.
-const roomLabels=[{}, {spring:'Bellows',barrel:'Fuel',crate:'Ore'}, {spring:'Floe',barrel:'Coolant',crate:'Ice cube'}, {spring:'Warp pad',barrel:'Plasma',crate:'Cargo'}];
+const roomLabels=[{}, {spring:'Bellows',barrel:'Fuel',crate:'Ore'}, {spring:'Floe',barrel:'Coolant',crate:'Ice cube'}, {spring:'Warp pad',barrel:'Plasma',crate:'Cargo'}, {spring:'Buoy',barrel:'Air tank',crate:'Pearls'}, {spring:'Surge',barrel:'Battery',crate:'Dynamo'}];
 const skinKeys=new Set(['hammer','spring','crate','barrel','ball','wreck']);
-function alloy(){return [steel,yellow,aqua,plum][zone]}
-function glow(){return ['#6bfaff','#ff9727','#69faff','#ea89ff'][zone]}
+function alloy(){return [steel,yellow,aqua,plum,aqua,yellow][zone]}
+function glow(){return ['#6bfaff','#ff9727','#69faff','#ea89ff','#57ffe2','#ffdb49'][zone]}
 function crest(scale){
- at(0,0,0,()=>toolImage(['','geyser','drift','nova'][zone]),scale)
+ at(0,0,0,()=>toolImage(['','geyser','drift','nova','sonar','thunder'][zone]),scale)
 }
 function frostFacet(x,y,w,h){
  at(x,y,0,()=>{
@@ -15,6 +15,7 @@ function frostFacet(x,y,w,h){
  },w/46,h/100)
 }
 function skin(k){
+ if(zone>=4)return weatherSkin(k);
  const pal=alloy(),col=glow();
  if(k==='wreck'){
   if(zone===1){
@@ -93,7 +94,10 @@ function skinSprite(k){sprite('skin-'+zone+k,172,172,()=>skin(k))}
 function tether(){
  const p=pos(ball),length=Math.hypot(p.x-anchor.x,p.y)-36;
  at(anchor.x,0,Math.atan2(p.y,p.x-anchor.x)-Math.PI/2,()=>{
-  if(zone===1){
+  if(zone>=4){
+   line(0,0,0,length,ink,14);line(0,0,0,length,glow(),7);
+   for(let i=0;i<length;i+=26)metal(-9,i,18,10,zone===4?yellow:dark,4,true)
+  }else if(zone===1){
    metal(-9,-3,18,length,dark,4);line(0,0,0,length,glow(),5);
    for(let i=0;i<length;i+=31)metal(-13,i,26,10,yellow,3,true)
   }else if(zone===2){
@@ -106,6 +110,7 @@ function tether(){
  })
 }
 function machineArt(){
+ if(zone>=4)return weatherMachines();
  const p=pos(press),col=glow();
  at(p.x,p.y,0,()=>{
   if(zone===1){
@@ -161,11 +166,13 @@ function machineStrike(){
   zoneEffect('geyser',t,.92);noise(.6,.4,610)
  }else if(zone===2){
   zoneEffect('drift',t,1.54,{s:-1});noise(1.2,.25,3800)
- }else activateZone('warp')
+ }else if(zone>=4)castWeather(zone===4?'sonar':'thunder',t);
+ else activateZone('warp')
 }
 function dropMachine(){
  const x=pos(press).x;
  fracture(x,F-28,2);
+ if(zone>=4)castWeather(zone===4?'sonar':'twister',{x:x+74,y:F-88});
  if(zone===1)zoneEffect('geyser',{x:x+85,y:F-25},.86);
  if(zone===2){
   for(let i=0;i<5;i++)zoneEffect('spike',{x:x+70*i,y:F-14},.42+i*.07,{delay:i*.07});
@@ -250,7 +257,7 @@ function fracture(x,y,power=1,aimed=false){
  shake=Math.max(5,shake);
  if(roomFX.leaks.length>=4)roomFX.leaks.shift();
  roomFX.leaks.push({...p,life:1.15});
- chirp([980,250,1440,440][zone],zone===3?1200:155,.5,.06,'triangle')
+ chirp([980,250,1440,440,660,380][zone],zone===3?1200:155,.5,.06,'triangle')
 }
 function leaks(dt){
  for(let f of roomFX.leaks){
@@ -288,7 +295,10 @@ function wallArt(hp){
  }else if(zone===2){
   for(let i=-2;i<=2;i++)frostFacet(i*18,i%2?-34:37,22,65);
   dot(0,0,50,rad(0,0,50,'#00caff99','#0b47ff00'))
- }else for(let i=0;i<17;i++)star(Math.cos(13*i)*i*3,Math.sin(9*i)*38,1+i%4,'#fff');
+ }else if(zone===4){
+  for(let i=-1;i<=1;i++)path('M'+(i*22)+' -48q18 25 -3 42t5 58',null,'#36f6df',6)
+ }else if(zone===5)for(let i=0;i<4;i++)at(0,0,i*TAU/4,()=>path('M0 0L-7 -15L5 -22L0 -49',null,'#feef98',5));
+ else for(let i=0;i<17;i++)star(Math.cos(13*i)*i*3,Math.sin(9*i)*38,1+i%4,'#fff');
  c.restore()
 }
 function drawBreaches(){
@@ -324,6 +334,6 @@ function drawBreaches(){
   if(zone===1)dot(x,y,5+q*6,'#ffee50','#ff5800',4);
   else if(zone===2)at(x,y,q*6,()=>toolImage('drift'),.19);
   else if(zone===3)at(f.x,f.y,i*TAU/14,()=>line(13,0,13+q*112,0,'#fbaaff',4));
-  else dot(x,y,7+q*27,'#dbfaff');c.restore()
+  else if(zone===4)bubbleBead(x,y,5+q*15);else if(zone===5)star(x,y,12,glow());else dot(x,y,7+q*27,'#dbfaff');c.restore()
  }
 }

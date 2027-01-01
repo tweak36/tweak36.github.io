@@ -150,6 +150,7 @@ function zoneAir(offset,width,top,floor){
  c.save();c.translate(offset,-2);c.scale(width/1254,(F+2)/(floor-top));c.translate(0,-top);
  if(zone===1)foundryAir(time);
  else if(zone===2)frostAir(time);
- else orbitAir(time);
+ else if(zone===3)orbitAir(time);
+ else weatherAir(time);
  c.restore()
 }

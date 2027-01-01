@@ -4,7 +4,9 @@ const zones=[
  {name:'Workshop',tip:'Steam vents & high voltage',color:'#55f1ff',gear:[]},
  {name:'Lava Foundry',tip:'Rupture the lava pipe',color:'#ffac39',src:'assets/lava.png',gear:[['meteor','Meteor'],['geyser','Erupt'],['slag','Magma']]},
  {name:'Frost Lab',tip:'Shatter the ice canopy',color:'#65edff',src:'assets/frost.png',gear:[['spike','Icicles'],['drift','Blizzard'],['snow','Snowball']]},
- {name:'Orbit Bay',tip:'Crack the core in low gravity',color:'#eaa0ff',src:'assets/orbit.png',gear:[['ufo','UFO'],['nova','Nova'],['warp','Warp']]}
+ {name:'Orbit Bay',tip:'Crack the core in low gravity',color:'#eaa0ff',src:'assets/orbit.png',gear:[['ufo','UFO'],['nova','Nova'],['warp','Warp']]},
+ {name:'Reef Base',tip:'Sound the deep sea',color:'#60ffda',src:'assets/reef.png',gear:[['bubble','Bubble'],['sonar','Sonar'],['anchorDrop','Anchor']]},
+ {name:'Storm Spire',tip:'Charge the storm',color:'#ffe36a',src:'assets/storm.png',gear:[['twister','Twister'],['thunder','Bolt'],['hail','Hail']]}
 ];
 const exclusive=new Set();
 for(const z of zones)for(const t of z.gear){
@@ -14,7 +16,7 @@ function roomTools(){
  if(!zone)return tools;
  return zones[zone].gear.concat(tools.slice(3).map(t=>roomLabels[zone][t[0]]?[t[0],roomLabels[zone][t[0]],...t.slice(2)]:t))
 }
-function gravity(){return zone===3?9:23}
+function gravity(){return zone===3?9:zone===4?16:23}
 function setupRooms(){
  const panel=$('chooser'),cards=$('roomList'),toggle=$('choose');
  const close=()=>{choosing=false;panel.close();prevTime=0};
@@ -50,6 +52,7 @@ function setupRooms(){
  }
 }
 function zoneArt(k){
+ if(specialArt(k))return;
  const hot=['#fffde5','#ffec50','#ff8114','#c72508','#661720'],cold=['#fff','#acffff','#3bcaff','#135bdd','#102968'];
  if(k==='snow'||k==='slag'||k==='meteor'){
   if(k==='meteor')path('M-50 5Q-59 -29 -4 -61L-8 -36L54 -56L32 -17L55 -26L37 29Z',vgrad(-58,84,hot),'#90201d',4);
@@ -131,6 +134,7 @@ function activateZone(k,aim){
  const s=p.x<W*.5?-1:1;
  if(aim){smashZone(p);if(k!=='warp')fracture(p.x,p.y,1,true)}
  if(roomFX.secret.flight)return;
+ if(zone>=4)return castWeather(k,p,true);
  if(zone===1&&['geyser','slag'].includes(k))signalSecret('heat');
  if(zone===2&&['snow','spike'].includes(k))signalSecret('smash');
  if(k==='snow'||k==='slag'){
@@ -168,6 +172,7 @@ function wreckCeiling(){
  if(zone===1){activateZone('meteor',target);zoneEffect('geyser',target,1.35)}
  if(zone===2)activateZone('spike',target);
  if(zone===3)zoneEffect('nova',p,.8,{core:true});
+ if(zone>=4)castWeather(zone===4?'anchorDrop':'hail',target)
  noise(.54,.42,zone===2?4600:900);clang(.88)
 }
 function rupture(){
@@ -175,6 +180,7 @@ function rupture(){
  if(zone===1)zoneEffect('spill',p,4);
  if(zone===2)zoneEffect('drift',{x:p.x,y:p.y},2,{s:1,pipe:true});
  if(zone===3)zoneEffect('vacuum',p,3.25);
+ if(zone>=4)castWeather(zone===4?'bubble':'twister',pos(chest))
  noise(1.3,.23,1400)
 }
 function zoneStep(dt){
@@ -188,6 +194,7 @@ function zoneStep(dt){
  // Effects added by a broken fixture start on the next physics tick.
  for(const f of [...r.fields]){
   f.life-=dt;const a=f.d-f.life,p=pos(chest),dx=f.x-p.x;
+  if(f.weather){weatherStep(f,a,dt);continue}
   if(f.k==='meteor'||f.k==='spike'){
    if(a<f.delay)continue;
    const fire=f.k==='meteor',u={x:f.x,y:Math.min(1,(a-f.delay)/.42)*f.y};
@@ -239,7 +246,7 @@ function zoneStep(dt){
 
 function drawZone(){
  const z=zones[zone],img=z.img,w=img.naturalWidth,h=img.naturalHeight;
- const floor=[0,.746,.727,.739][zone]*h;
+ const floor=[0,.746,.727,.739,.741,.745][zone]*h;
  const top=compact?0:Math.max(0,floor-(F-20)*w/W*1.26);
  const width=compact?W*1.13:W+20;
  const offset=(W-width)/2-clamp((pos(chest).x-W/2)*.022,-8,8);
@@ -251,12 +258,12 @@ function drawZone(){
 function capsule(){
  const col=zones[zone].color;
  metal(-75,-23,150,46,dark,13,true);
- metal(-58,-22,116,44,zone===1?yellow:zone===2?aqua:plum,9,true);
+ metal(-58,-22,116,44,zone===1||zone===4?yellow:zone===2?aqua:plum,9,true);
  for(let x of [-64,64]){metal(x-9,-28,18,56,steel,4,true);bolt(x,0)}
  rect(-48,-14,96,28,10,ink);
  for(let i=-3;i<=3;i++)rect(i*13-4,-9,8,18,3,col);
  at(0,0,0,()=>{dot(0,0,28,vgrad(-28,56,dark),ink,3);dot(0,0,23,ink,col,2)});
- at(0,0,0,()=>toolImage(['','geyser','drift','warp'][zone]),.35)
+ at(0,0,0,()=>toolImage(['','geyser','drift','warp','bubble','twister'][zone]),.35)
 }
 function zoneFittings(){
  const {port:p,light:l,duct,lampCD}=roomFX,col=zones[zone].color;
@@ -272,7 +279,9 @@ function zoneFittings(){
  if(duct.isStatic())at(p.x,p.y,0,capsule);
  if(lampCD<=0)at(l.x,l.y,0,()=>{
   if(zone!==3)metal(-65,-46,130,18,steel,6,true);
-  if(zone===1){
+  if(zone>=4){
+   at(0,9+Math.sin(time*2)*4,Math.sin(time)*.15,()=>toolImage(zone===4?'anchorDrop':'hail'),.82)
+  }else if(zone===1){
    path('M-54 -30L-36 39L0 55L36 39L54 -30Z',vgrad(-30,84,yellow),ink,5);
    oval(0,-27,54,14,'#ffde30',ink,4);
    at(0,6,time*.75,()=>toolImage('slag'),.66);
@@ -287,7 +296,8 @@ function zoneFittings(){
  for(const f of roomFX.fields){
   const a=f.d-f.life;
   c.save();c.globalAlpha=clamp(f.life*4,0,1);
-  if(f.k==='spill'){
+  if(f.weather)weatherArt(f,a);
+  else if(f.k==='spill'){
    const h=F-p.y;
    for(let [width,color] of [[52,'#ff2404'],[34,'#ff9000'],[12,'#ffee3b']])
     path('M'+p.x+' '+p.y+'q95 -20 95 '+(h-20)+'L'+f.x+' '+(F-22),null,color,width);

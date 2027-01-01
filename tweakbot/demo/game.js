@@ -201,6 +201,7 @@ function explode(b){
  fracture(p.x,p.y,b.k==='salvo'?2:3);
  if(zone===2&&b.k==='barrel')zoneEffect('drift',p,1.6,{s:p.x>W/2?-1:1});
  if(zone===3&&b.k==='barrel')zoneEffect('nova',p,.8);
+ if(zone>=4&&b.k==='barrel')castWeather(zone===4?'bubble':'thunder',p)
  burst(p.x,p.y,32);burst(p.x,p.y,9,'bolt');
  effects.push({x:p.x,y:p.y,type:'boom',vx:0,vy:0,life:.42,d:.42});
  shake=13;flash=.16;beacon=1;noise(.72,.9,1200);chirp(145,26,.6,.29,'triangle');
@@ -220,7 +221,7 @@ function remove(b){
 }
 function recycle(){
  for(let b of [...props])if(b.destroy){
-  if(b.k==='crate'){let p=pos(b);burst(p.x,p.y,18,['wood','spark','shard','bolt'][zone]);noise(.24,.45,2100)}
+  if(b.k==='crate'){let p=pos(b);burst(p.x,p.y,18,['wood','spark','shard','bolt','shard','spark'][zone]);noise(.24,.45,2100)}
   else explode(b);
   remove(b)
  }
@@ -405,6 +406,7 @@ function cancelDrag(){
  if(typeof id==='number'&&owner.hasPointerCapture?.(id))owner.releasePointerCapture(id)
 }
 function activate(b){
+ if(b.toy)return restartToy(b);
  if(b.k==='spring'){b.bursts=3;b.pulse=0;lastLaunch=-1;bounce(b,chest);return}
  if(['fan','magnet'].includes(b.k)){
   b.charge=3.8;b.on=true;chirp(110,640,.5,.05,'triangle')
@@ -431,10 +433,11 @@ function launch(key,p,manual,vx=0,vy=0){
  let b=item(key,x,y,a,true);b.charge=3.8;
  if(key==='spring'&&!manual){lastLaunch=-1;b.openUntil=time+.14;bounce(b,chest)}
  if(!manual&&!station){
-  let d=dist({x,y},target),f=key==='bomb'?8:22;
+  let d=Math.max(1,dist({x,y},target)),f=key==='bomb'?8:22;
   b.setLinearVelocity(V((target.x-x)*f/d,(target.y-y)*f/d-2.3));
   b.setAngularVelocity(key==='hammer'?s*14:key==='ball'?s*9:key==='saw'?21:0)
  }else if(manual)b.setLinearVelocity(V(vx,vy));
+ if(b.toy)startToy(b,manual);
  if(key==='rocket'){chirp(140,1060,.4,.06,'sawtooth');noise(.45,.17)}
  else if(!station)noise(.12,.14,1800);
  else chirp(490,240,.17,.05,'triangle');
@@ -500,18 +503,18 @@ main.addEventListener('contextmenu',e=>e.preventDefault());
 const rackButtons=[];
 function switchRack(){
  if(drag)return;
- wake();rackPage=1-rackPage;
+ wake();rackPage=(rackPage+1)%3;
  for(let i=0;i<rackButtons.length;i++)rackButtons[i].hidden=Math.floor(i/10)!==rackPage;
- $('pageNum').textContent=(rackPage+1)+'/2';
- $('nextRack').classList.toggle('back',!!rackPage);
- $('nextRack').setAttribute('aria-label',rackPage?'Back to tools':'More tools');
+ $('pageNum').textContent=(rackPage+1)+'/3';
+ $('nextRack').classList.toggle('back',rackPage===2);
+ $('nextRack').setAttribute('aria-label',rackPage===2?'Back to tools':'More tools');
  chirp(300,775,.14,.055,'triangle');
- msg(rackPage?'Tap to fire or drag to aim':'Tap a tool or drag it into the room')
+ msg(rackPage===2?'Toy box - tap or throw':rackPage?'Tap to fire or drag to aim':'Tap a tool or drag it into the room')
 }
 $('nextRack').onclick=switchRack;
 function buildRack(){
  for(const b of rackButtons.splice(0))b.remove();
- if(rackPage){rackPage=0;$('pageNum').textContent='1/2';$('nextRack').classList.remove('back');$('nextRack').setAttribute('aria-label','More tools')}
+ if(rackPage){rackPage=0;$('pageNum').textContent='1/3';$('nextRack').classList.remove('back');$('nextRack').setAttribute('aria-label','More tools')}
  for(const [i,tool] of roomTools().entries()){
  let [k,label]=tool,btn=document.createElement('button');
  btn.className='tool';btn.title=label+' ('+((i+1)%10)+') • Tap to use or drag into the room';btn.innerHTML='<canvas width="180" height="144"></canvas><span>'+label+'</span>';
@@ -660,7 +663,7 @@ function guide(){
 function render(){
  c.save();
  if(shake>.5){c.translate(rand(-shake,shake),rand(-shake,shake));c.translate(W/2,H/2);c.scale(1+shake*.003,1+shake*.003);c.translate(-W/2,-H/2)}
- drawRoom();drawFittings();drawCastShadows();drawMachinery();
+ drawRoom();drawFittings();if(zone>=4)chainArt();drawToyTrails();drawCastShadows();drawMachinery();
  for(let b of props)shadow(b,b.radius*1.45);
  if(!roomFX.secret.flight){shadow(chest,92);for(let b of parts)if(pos(b).y>F-90)shadow(b,b.radius*1.7)}
  drawChain();drawProp(ball);if(!roomFX.secret.flight)drawRobot();

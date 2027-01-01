@@ -87,6 +87,16 @@ button:focus-visible{outline:4px solid white;outline-offset:3px}
 .scene b{font:clamp(18px,5vw,30px) Lilita;text-shadow:0 3px 1px #000}
 .scene small{font:600 clamp(11px,2.8vw,16px) Outfit;color:var(--hue)}
 @media(max-height:420px){#chooser h2{margin-bottom:5px}#leave{top:3px}#roomList{gap:7px}.scene{height:31dvh;padding-bottom:4px}.scene b{font-size:18px}.scene small{font-size:12px}}
+
+#chooser{max-height:100dvh;overflow:auto}
+#chooser,#chooser *{touch-action:pan-y}
+.scene{height:min(42vw,25dvh,195px)}
+@media(min-aspect-ratio: 6/5){
+ #chooser{width:min(100%,890px)}
+ #roomList{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .scene{height:min(34dvh,221px)}
+}
+@media(max-height:560px){.scene small{display:none}.scene{padding-bottom:4px}#picker{padding:8px}#roomList{gap:7px}#chooser h2{margin-bottom:6px}}
 </style>
 </head>
 <body><main>
@@ -100,12 +110,12 @@ button:focus-visible{outline:4px solid white;outline-offset:3px}
 <button class="round" id="slow" aria-label="Slow motion" title="Slow motion (S)" aria-pressed="false"><svg viewBox="0 0 36 36" fill="none" stroke="white" stroke-width="3.4" stroke-linecap="round"><circle cx="18" cy="21" r="12.5"/><path d="M14 3h8m-4 1v4m10 3 3-3M18 21l5-7"/><circle cx="18" cy="21" r="1"/></svg></button>
 <button class="round" id="reset" aria-label="Reset room" title="Reset room (R)"><svg viewBox="0 0 36 36" fill="white"><path d="M9 10a13 13 0 1 1-3 13" stroke="white" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M3 3v14h14Z"/></svg></button>
 </div>
-<div id="tray" aria-label="Workshop tools"><button id="nextRack" aria-label="More tools"><svg viewBox="0 0 40 42"><path d="M10 6L29 21 10 36" stroke="#63300c" stroke-width="15" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M10 6L29 21 10 36" stroke="white" stroke-width="9" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg><span id="pageNum">1/2</span></button></div><div role="status" id="message"></div>
+<div id="tray" aria-label="Workshop tools"><button id="nextRack" aria-label="More tools"><svg viewBox="0 0 40 42"><path d="M10 6L29 21 10 36" stroke="#63300c" stroke-width="15" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M10 6L29 21 10 36" stroke="white" stroke-width="9" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg><span id="pageNum">1/3</span></button></div><div role="status" id="message"></div>
 </div>
 <div id="load"><img src="assets/tweakfails-icon-192.png" alt="">Warming up the workshop…</div>
 <dialog id="chooser" aria-labelledby="pickTitle"><div id="picker"><h2 id="pickTitle">Choose a room</h2><button id="leave" aria-label="Close">&times;</button><div id="roomList"></div></div></dialog>
 </main>
 <script src="vendor/planck.min.js"></script>
-<script src="studio.js?v=rooms4"></script><script src="art.js?v=rigs5"></script><script src="workshop.js?v=secrets6"></script><script src="rooms.js?v=ambient7"></script>
-<script src="machines.js?v=ambient7"></script><script src="secrets.js?v=ambient7"></script><script src="ambient.js?v=ambient7"></script><script src="game.js?v=ambient7"></script>
+<script src="studio.js?v=rooms4"></script><script src="art.js?v=rigs5"></script><script src="workshop.js?v=reef8"></script><script src="rooms.js?v=reef8"></script>
+<script src="machines.js?v=reef8"></script><script src="secrets.js?v=reef8"></script><script src="ambient.js?v=reef8"></script><script src="expansion.js?v=reef8"></script><script src="game.js?v=reef8"></script>
 </body></html>

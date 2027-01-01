@@ -1,6 +1,6 @@
 'use strict';
 // Room-local state. No timers survive a room change, pause, or reset.
-const secretNames=['Short Circuit','Solar Forge','Deep Freeze','Spacewalk'];
+const secretNames=['Short Circuit','Solar Forge','Deep Freeze','Spacewalk','Kraken Wake','Thunder Loop'];
 function freshSecret(){
  return {sequence:null,readyAt:0,power:-20,spin:-20,heat:-20,cold:-20,smash:-20,seal:null,flight:null,found:false}
 }
@@ -12,7 +12,7 @@ function discover(){
 }
 function signalSecret(k){
  const r=roomFX,s=r.secret;
- if(zone===3||s.sequence||time<s.readyAt)return;
+ if(zone>=3||s.sequence||time<s.readyAt)return;
  s[k]=time;
  const trigger=zone===0?r.steam>0&&time-s.power<3.4:
   zone===1?time-s.spin<3&&time-s.heat<3:time-s.cold<2.4&&time-s.smash<1.3;
@@ -29,6 +29,7 @@ function secretStep(dt){
  const r=roomFX,s=r.secret,q=s.sequence;
  if(!q)return;
  q.t+=dt;
+ if(zone>=4)return weatherChain(s,q);
  if(zone===0){
   // Carry a live charge through the steam line, crane, overhead lamp and chassis.
   const nodes=[coil,r.port,pos(ball),r.light,pos(chest)];
