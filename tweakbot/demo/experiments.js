@@ -54,9 +54,9 @@ function updateProgress(){
 function showDiscovery(){
  if(!notices.length){noticeActive=false;return}
  noticeActive=true;
- const {e,first,count}=notices.shift(),el=$('message');
+ const {e,first,count,daily}=notices.shift(),el=$('message');
  clearTimeout(messageTimer);
- el.innerHTML=badge(e,true)+'<span><small>'+(first?(count===8?'ALL 8 FOUND':'NEW DISCOVERY  '+count+'/8'):'REPLAY')+'</small>'+e.name+'</span>';
+ el.innerHTML=badge(e,true)+'<span><small>'+(daily?'DAILY COMPLETE':first?(count===8?'ALL 8 FOUND':'NEW DISCOVERY  '+count+'/8'):'REPLAY')+'</small>'+(daily||e.name)+'</span>';
  el.classList.add('show','prize');
  messageTimer=setTimeout(()=>{
   el.classList.remove('show','prize');el.textContent='';showDiscovery()
@@ -67,6 +67,7 @@ function logEvent(id){
  updateProgress();
  const e=experiments.find(x=>x.id===id);
  notices.push({e,first,count:stamps.size});
+ if(typeof dailyEvent==='function')dailyEvent('find',id);
  if(!noticeActive)showDiscovery()
 }
 function showExperiments(open){

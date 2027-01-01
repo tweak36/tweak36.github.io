@@ -157,6 +157,115 @@ button:focus-visible{outline:4px solid white;outline-offset:3px}
  .entry{padding:4px 2px;gap:3px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#myBot{position:absolute;display:flex;align-items:center;justify-content:center;gap:7px;left:calc(34% + 216px);top:21px;width:159px;height:var(--tap);border:3px solid #08162c;box-shadow:inset 0 2px #fff9,inset 0 -5px #381275,0 4px #040d28,0 6px 10px #0007;background:linear-gradient(#b866ff,#632fca 53%,#4b2191);border-radius:19px;text-shadow:0 2px #270d55;font:23px/1 Lilita}
+#myBot svg{width:43px}
+#botProgress{display:block;margin-top:3px;color:#fff29b;font:16px/1 Lilita}
+#myBot.complete #botProgress{color:#91ffb6}
+.compact #myBot{left:auto;right:16px;top:121px;width:190px;font-size:27px}
+.compact #botProgress{font-size:19px}
+#hud.narrow #logo{transform:scale(.69) rotate(-4deg)}
+#hud.narrow #choose{left:25%;width:169px;font-size:21px}
+#hud.narrow #choose i{display:none}
+#hud.narrow #myBot{left:calc(25% + 173px);width:130px;font-size:21px}
+#hud.narrow #myBot svg{width:32px}
+#hud.narrow #score{min-width:119px;margin:0}
+#hud.narrow #score span{font-size:21px}
+#hud.narrow #score div{padding:0 4px}
+#hud.narrow #controls{gap:4px;right:5px}
+#hud.narrow #reset{margin-left:0}
+#hud.narrow #score{min-width:110px}
+#hud.narrow #score svg{width:21px}
+#hud.narrow #score div{gap:3px}
+#pickTitle{display:grid;grid-template-columns:1fr 1.1fr 1.42fr 1.14fr;gap:4px;margin-right:47px}
+#pickTitle button{padding:0 2px;font-size:clamp(14px,3.9vw,21px);white-space:nowrap;line-height:1}
+#dailyCount,#logCount{display:inline-block;color:#ffdf63;background:#071931;border-radius:6px;font-size:.78em;padding:3px}
+#leave{top:clamp(8px,2vw,16px);right:clamp(6px,1.6vw,12px)}
+#lookPanel{--tint:#61ffff}
+#displayCase{isolation:isolate;position:relative;overflow:hidden;background:radial-gradient(ellipse at 30% 60%,#2d5477,#101d3a 55%,#07152b);box-shadow:inset 0 0 18px #030d28;border:2px solid #516481;border-radius:17px;display:grid;grid-template-columns:51% 49%;align-items:center}
+#displayCase:before,#displayCase:after{content:"";position:absolute;inset:0;z-index:-1}
+#displayCase:before{background:radial-gradient(ellipse closest-side at 26% 52%,var(--tint),transparent);opacity:.6}
+#displayCase:after{background-image:linear-gradient(#b1efff19 1px,transparent 1px),linear-gradient(90deg,#b1efff19 1px,transparent 1px);background-size:24px 24px;mask-image:linear-gradient(90deg,#000,transparent)}
+#stage{height:clamp(214px,36dvh,352px);display:grid;place-items:center;position:relative;min-width:0}
+#model{height:100%;width:100%;object-fit:contain;position:absolute;bottom:3%;max-height:95%}
+#stage:before{content:"";position:absolute;bottom:4%;width:77%;max-width:185px;height:9%;border-radius:50%;background:radial-gradient(ellipse,#426380 0%,#153050 47%,var(--tint) 53%,#081727 62%,#456580 66%);box-shadow:0 4px #06122b,0 6px 0 #6c8bab,0 9px 0 #09162c,0 0 12px var(--tint)}
+#identity{padding:8px 9px 8px 0;text-align:center}
+#identity small,#dayText,#lookPanel h3{font:800 clamp(10px,2.6vw,14px) Outfit;letter-spacing:1.2px;text-transform:uppercase}
+#identity small{color:var(--tint)}
+#identity strong,#dailyTitle{display:block;font:clamp(27px,7.9vw,46px)/1 Lilita;text-shadow:0 3px #08122a}
+#suitTag{color:#c8e3ff;font-size:clamp(12px,3vw,18px)}
+#lookInfo{display:block;font:650 clamp(11px,2.8vw,15px)/1.15 Outfit;color:#fff1b2;margin-top:9px}
+#equip{width:100%;max-width:214px;min-height:45px;font:clamp(18px,4.7vw,26px) Lilita;margin-top:clamp(12px,2.2dvh,22px);border:2px solid #4a220c;border-radius:15px;background:linear-gradient(#fff8aa,#ffcb24 42%,#ff9811 58%,#ff7605);color:#472008;text-shadow:0 1px #ffe296;box-shadow:inset 0 2px white,inset 0 -4px #ce4b01,0 3px #05112a}
+#lookPanel h3{margin:clamp(9px,1.45dvh,15px) 3px 5px;color:#a7ccec}
+.kit{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(3px,1.4vw,9px)}
+#eyesGrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kit button{border-radius:13px;position:relative;border:2px solid #3d597b;background:linear-gradient(#233c60,#0c1c35);box-shadow:inset 0 1px #fff2,0 3px #030e20;font:clamp(12px,3.1vw,17px)/1 Lilita;padding:2px 0 6px;min-height:50px}
+.kit button[aria-pressed=true]{background:radial-gradient(ellipse at top,#415d81,#0f2142);border-color:var(--tint);color:var(--tint);box-shadow:0 0 8px #8de7ff3d,inset 0 0 10px #81e3ff30}
+.kit canvas{display:block;width:100%;height:clamp(32px,5.8dvh,57px);object-fit:contain;margin:0 auto}
+#suitGrid canvas{height:min(14.8vw,9dvh,92px)}
+.kit button.locked:after{content:"";position:absolute;top:5px;right:4px;width:12px;height:15px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 17'%3E%3Cpath d='M3 8V5a4 4 0 0 1 8 0v3' fill='none' stroke='%23fff6bf' stroke-width='2'/%3E%3Crect x='0' y='7' width='14' height='10' rx='3' fill='%23ffce45'/%3E%3Cpath d='M7 10v3' stroke='%23713a04' stroke-width='2'/%3E%3C/svg%3E")}
+#dailyPanel{text-align:center}
+#dayText{color:#75fcff}
+#dailyTitle{font-size:clamp(24px,6vw,35px);margin:6px auto 13px}
+#tasks{display:grid;gap:9px}
+.task,#reward{width:100%;min-height:74px;border-radius:16px;border:2px solid #52769b;background:linear-gradient(120deg,#23426d,#10213f);box-shadow:inset 0 1px #fff2,0 3px #061229;display:flex;align-items:center;text-align:left;padding:8px;gap:9px}
+.task .medal,.task canvas,#prizeIcon{width:min(17vw,80px);flex:none}
+.task span{flex:1;display:grid;gap:2px}
+.task small{color:#77f3ff;font-size:clamp(12px,3vw,16px)}
+.task b,#reward b{font:clamp(18px,4.8vw,25px)/1 Lilita}
+.task em,#daySave{color:#cbe2f8;font:600 clamp(13px,3vw,17px)/1.18 Outfit}
+.task strong,#reward strong{font:28px Lilita;color:#ffe580;margin-left:auto}
+.task.done{border-color:#45dfb2;background:linear-gradient(110deg,#124a51,#102039)}
+.task.done strong,.task.done small{color:#70ffb5}
+#reward{background:linear-gradient(110deg,#633699,#201849);border-color:#bc83ff;margin:16px auto 9px;color:#ffe792}
+#reward small{display:block;font-size:13px;color:#fff;margin-top:3px}
+#daySave{margin:8px 0}
+@media(max-width:360px){
+ #pickTitle{gap:2px;margin-right:44px}
+ #pickTitle button{font-size:13px;border-radius:10px}
+ #identity{padding-right:4px}
+ .kit button{font-size:11px}
+ #displayCase{grid-template-columns:48% 52%}
+ #identity strong{font-size:25px}
+ #equip{font-size:16px}
+ #stage{height:184px}
+ .task{padding:5px;gap:6px;min-height:65px}
+ #reward{margin:9px auto 4px;padding:3px 6px;min-height:60px}
+ #reward b{font-size:16px}
+ #dailyTitle{margin:3px auto 7px;font-size:22px}
+ #daySave{margin:4px 0;font-size:12px}
+}
+@media(min-aspect-ratio:6/5){
+ #lookPanel{display:grid;grid-template-columns:40% 1fr;gap:10px;align-items:center}
+ #stage{height:clamp(192px,53dvh,413px)}
+ #lookPanel h3{margin:4px 1px}
+ .kit canvas{height:clamp(30px,8dvh,55px)}
+ #suitGrid canvas{height:clamp(38px,11dvh,89px)}
+ .kit button{font-size:clamp(11px,1.8vw,16px)}
+ #identity strong{font-size:clamp(22px,4vw,36px)}
+ #equip{font-size:clamp(15px,2.6vw,23px)}
+ #tasks{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .task{flex-direction:column;text-align:center;position:relative}
+ .task strong{position:absolute;right:10px}
+ .task .medal,.task canvas{width:min(12dvh,77px)}
+ #reward{min-height:52px;padding:3px 12px}
+ #prizeIcon{width:54px}
+}
+@media(max-height:430px){
+ #lookPanel{grid-template-columns:42% 1fr}
+ #identity small{font-size:10px}
+ #suitTag,#lookInfo{font-size:11px}
+ #identity strong{font-size:23px}
+ #lookPanel h3{font-size:10px;margin:4px 0 2px}
+ #pickTitle{margin-bottom:5px}
+ #leave{top:8px}
+ #picker{padding:8px}
+ .kit button{padding:0 0 4px;min-height:44px}
+ #dailyTitle{display:inline;font-size:19px;margin-left:6px}
+ #tasks{margin-top:5px}
+ .task{gap:0;padding:4px}
+ .task em,#daySave{font-size:12px}
+ #reward{margin:7px auto 4px}
+}
 </style>
 </head>
 <body><main>
@@ -164,6 +273,9 @@ button:focus-visible{outline:4px solid white;outline-offset:3px}
 <div id="hud">
 <canvas id="logo" width="660" height="236" style="width:330px;height:118px" aria-label="Tweak Bot™ Workshop"></canvas>
 <button id="choose" aria-haspopup="dialog"><svg viewBox="0 0 36 36"><rect x="1" y="1" width="15" height="15" rx="4"/><rect x="20" y="1" width="15" height="15" rx="4"/><rect x="1" y="20" width="15" height="15" rx="4"/><rect x="20" y="20" width="15" height="15" rx="4"/></svg><span><small>ROOMS <strong id="tally">0/8</strong></small><span id="roomName">Workshop</span></span><i>&rsaquo;</i></button>
+<button id="myBot" aria-label="My Bot and daily challenges" aria-haspopup="dialog">
+<svg viewBox="0 0 50 52" aria-hidden="true"><g stroke="#211343" stroke-width="3" stroke-linejoin="round"><path d="M25 15V6" stroke="#fff"/><circle cx="25" cy="6" r="5" fill="#ffcf4c"/><rect x="2" y="22" width="46" height="16" rx="5" fill="#64faff"/><rect x="7" y="13" width="36" height="33" rx="13" fill="#25dafe"/><rect x="11" y="18" width="28" height="19" rx="9" fill="#202250"/></g><path d="M19 25v5m12-5v5" stroke="white" stroke-width="5" stroke-linecap="round"/><path d="M21 40q4 4 8 0" fill="none" stroke="#22254d" stroke-width="2"/></svg>
+<span>My Bot<small id="botProgress">Daily 0/3</small></span></button>
 <div id="controls">
 <div id="score"><div><svg viewBox="0 0 32 40"><path d="M16 2 3 24h11l-3 14 19-25H18l6-11Z" fill="#ffb200" stroke="#ffe57a" stroke-width="3" stroke-linejoin="round"/><path d="M16 3 5 22h10l-2 7 10-13h-9l8-13Z" fill="#fff771"/></svg><span id="points">0</span></div><small id="best">BEST 0</small><b id="combo"></b></div>
 <button class="round" id="sound" aria-label="Sound" title="Sound (M)" aria-pressed="true"><svg viewBox="0 0 36 36" fill="white"><path d="M3 12h7L19 5v26l-9-7H3Z"/><path id="waves" stroke="white" stroke-width="3.5" fill="none" stroke-linecap="round" d="M24 12q5 6 0 12M29 7q10 11 0 22"/></svg></button>
@@ -173,7 +285,20 @@ button:focus-visible{outline:4px solid white;outline-offset:3px}
 <div id="tray" aria-label="Workshop tools"><button id="nextRack" aria-label="More tools"><svg viewBox="0 0 40 42"><path d="M10 6L29 21 10 36" stroke="#63300c" stroke-width="15" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M10 6L29 21 10 36" stroke="white" stroke-width="9" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg><span id="pageNum">1/3</span></button></div><div role="status" id="message"></div>
 </div>
 <button hidden id="undo">↶ Undo reset</button><div id="load"><img src="assets/tweakfails-icon-192.png" alt="">Warming up the workshop…</div>
-<dialog id="chooser" aria-labelledby="pickTitle"><div id="picker"><nav id="pickTitle"><button id="roomTab">Rooms</button><button id="logTab">Experiment Log <span id="logCount"></span></button></nav><button id="leave" aria-label="Close">&times;</button><div id="statusRoom" role="status"></div><div id="roomList"></div>
+<dialog id="chooser" aria-label="Tweak Bot Workshop"><div id="picker"><nav id="pickTitle"><button id="roomTab">Rooms</button><button id="lookTab">My Bot</button><button id="dailyTab">Daily <span id="dailyCount"></span></button><button id="logTab" aria-label="Experiment Log">Log <span id="logCount"></span></button></nav><button id="leave" aria-label="Close">&times;</button><div id="statusRoom" role="status"></div><div id="roomList"></div>
+<section id="lookPanel" hidden>
+<div id="displayCase"><div id="stage"><canvas width="504" height="736" id="model" aria-label="Tweak Bot preview"></canvas></div>
+<div id="identity"><small>My workshop</small><strong id="suitName"></strong><span id="suitTag"></span><div><button id="equip">Equip &amp; play</button></div><span id="lookInfo" role="status"></span></div></div>
+<div id="customize"><h3>Suits</h3><div class="kit" id="suitGrid"></div>
+<h3>Eyes</h3><div class="kit" id="eyesGrid"></div>
+<h3>Headgear</h3><div class="kit" id="capGrid"></div></div>
+</section>
+<section id="dailyPanel" hidden>
+<span id="dayText"></span><strong id="dailyTitle"></strong>
+<div id="tasks"></div>
+<button id="reward"><canvas id="prizeIcon" width="156" height="156" aria-hidden="true"></canvas><span><b id="prizeText"></b><small>Preview in My Bot</small></span><strong>›</strong></button>
+<p id="daySave"></p>
+</section>
 <section id="journal" hidden>
 <div id="track"><div id="meter"></div></div>
 <p id="logNote"></p>
@@ -182,6 +307,6 @@ button:focus-visible{outline:4px solid white;outline-offset:3px}
 </section></div></dialog>
 </main>
 <script src="vendor/planck.min.js"></script>
-<script src="studio.js?v=log11"></script><script src="art.js?v=rigs5"></script><script src="workshop.js?v=lava10"></script><script src="rooms.js?v=log11"></script>
-<script src="machines.js?v=flood9"></script><script src="secrets.js?v=log11"></script><script src="ambient.js?v=reef8"></script><script src="expansion.js?v=reef8"></script><script src="reef-flood.js?v=log11"></script><script src="foundry-flood.js?v=log11"></script><script src="experiments.js?v=log11"></script><script src="game.js?v=log11"></script>
+<script src="studio.js?v=bot12"></script><script src="art.js?v=rigs5"></script><script src="workshop.js?v=lava10"></script><script src="rooms.js?v=bot12"></script>
+<script src="machines.js?v=flood9"></script><script src="secrets.js?v=bot12"></script><script src="ambient.js?v=reef8"></script><script src="expansion.js?v=reef8"></script><script src="reef-flood.js?v=bot12"></script><script src="foundry-flood.js?v=bot12"></script><script src="experiments.js?v=bot12"></script><script src="suits.js?v=bot12"></script><script src="bench.js?v=bot12"></script><script src="game.js?v=bot12"></script>
 </body></html>

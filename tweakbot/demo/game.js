@@ -67,7 +67,7 @@ function layout(){
  let slot=compact?Math.min(105,(W-72-tap)/5):clamp((W-96-tap)/10,80,104);
  hud.style.setProperty('--tap',tap+'px');
  F=H-(compact?253:slot+39);
- hud.classList.toggle('compact',compact);hud.style.setProperty('--slot',slot+'px');hud.style.width=W+'px';hud.style.height=H+'px';hud.style.transform='scale('+S+')';
+ hud.classList.toggle('narrow',!compact&&W<1280);hud.classList.toggle('compact',compact);hud.style.setProperty('--slot',slot+'px');hud.style.width=W+'px';hud.style.height=H+'px';hud.style.transform='scale('+S+')';
  let dpr=Math.min(2,window.devicePixelRatio||1,2300/w);
  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
  ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);setup(ctx)
@@ -456,6 +456,7 @@ function activate(b){
 }
 function launch(key,p,manual,vx=0,vy=0){
  if(!ready||roomFX.secret.flight)return;
+ if(typeof dailyEvent==='function')dailyEvent('tool',key);
  started=true;activeUntil=time+6;let target=pos(chest),s=target.x<W*.43?-1:1;
  if(target.x>W*.6)s=1;
  if(exclusive.has(key))return activateZone(key,manual?p:null);
@@ -623,14 +624,8 @@ function drawRobot(){
  for(let b of [...parts.slice(2),chest,head]){
   let p=pos(b);
   at(p.x,p.y,b.getAngle(),()=>{
-   switch(b.k){
-    case 'head':
-     sprite('face',160,160,faceShell);antenna(time,clamp(head.getAngularVelocity()*.035,-.52,.52)+(bot.untilMood>time&&!lessMotion?.matches ? .27*Math.sin(time*(bot.mood==='chill'?39:16)):0));eyeAndMouth(bot,time);break;
-    case 'torso':sprite('body',100,100,bodyShell);break;
-    case 'hand':at(0,0,0,()=>sprite('hand'+!started,50,72,()=>hand(!started)),-b.side,1);break;
-    case 'arm':case 'wrist':sprite(b.k,50,80,()=>drawArm(b.k==='wrist'));break;
-    default:sprite(b.k+b.side,64,62,()=>leg(b.k==='boot',b.side))
-   }
+   const sway=b===head&&!lessMotion?.matches?clamp(head.getAngularVelocity()*.035,-.52,.52)+(bot.untilMood>time?.27*Math.sin(time*(bot.mood==='chill'?39:16)):0):0;
+   suitPart(equipped,b.k,b.side,bot,time,sway,!started)
   })
  }
  let p=pos(head);
@@ -738,7 +733,8 @@ function render(){
 let acc=0,prevTime=0;
 function frame(now){
  let dt=prevTime?Math.min((now-prevTime)/1000,.067):.016;prevTime=now;
- if(choosing){requestAnimationFrame(frame);return}
+ if(now-lastCheck>1000){lastCheck=now;updateDate()}
+ if(choosing){benchFrame(now);requestAnimationFrame(frame);return}
  acc+=dt*(slow&&!roomFX.secret.flight?.25:1);
  while(acc>=1/90){physics(1/90);acc-=1/90}
  render();requestAnimationFrame(frame)

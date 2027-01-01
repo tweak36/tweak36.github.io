@@ -48,12 +48,11 @@ async function chooseScene(i){
 }
 function setupRooms(){
  const panel=$('chooser'),cards=$('roomList'),toggle=$('choose');
- loadStamps();
+ loadStamps();initBench();
  panel.onclose=()=>{if(!panel.open){requestRoom++;choosing=false;prevTime=0}};
  $('leave').onclick=closePicker;
  panel.onclick=e=>{if(e.target===panel)closePicker()};
- $('roomTab').onclick=()=>showExperiments(false);
- $('logTab').onclick=()=>showExperiments(true);
+ for(const tab of ['room','log','look','daily'])$(tab+'Tab').onclick=()=>benchTab(tab);
  for(const [i,z] of zones.entries()){
   const btn=document.createElement('button');
   btn.className='scene';btn.style.setProperty('--hue',z.color);
@@ -63,7 +62,7 @@ function setupRooms(){
   btn.onclick=()=>chooseScene(i)
  }
  updateProgress();
- toggle.onclick=()=>{
+ function openPicker(tab){
   cancelDrag();choosing=true;
   $('statusRoom').textContent='';
   zones.forEach((z,i)=>{
@@ -71,8 +70,10 @@ function setupRooms(){
    if(!im.getAttribute('src')||im.complete&&!im.naturalWidth)im.src=cardsArt[i];
    cards.children[i].setAttribute('aria-pressed',String(i===zone))
   });
-  showExperiments(false);panel.showModal();panel.scrollTop=0
+  benchTab(tab);panel.showModal();panel.scrollTop=0
  }
+ toggle.onclick=()=>openPicker('room');
+ $('myBot').onclick=()=>openPicker('look');
 }
 function zoneArt(k){
  if(specialArt(k))return;
