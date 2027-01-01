@@ -10,7 +10,10 @@ const exclusive=new Set();
 for(const z of zones)for(const t of z.gear){
  t.push(124,119,0);exclusive.add(t[0]);toolByKey[t[0]]=t
 }
-function roomTools(){return zone?zones[zone].gear.concat(tools.slice(3)):tools}
+function roomTools(){
+ if(!zone)return tools;
+ return zones[zone].gear.concat(tools.slice(3).map(t=>roomLabels[zone][t[0]]?[t[0],roomLabels[zone][t[0]],...t.slice(2)]:t))
+}
 function gravity(){return zone===3?9:23}
 function setupRooms(){
  const panel=$('chooser'),cards=$('roomList'),toggle=$('choose');
@@ -126,9 +129,9 @@ function smashZone(p){
 function activateZone(k,aim){
  const t=pos(chest),p=aim?{x:clamp(aim.x,20,W-20),y:clamp(aim.y,20,F-20)}:t;
  const s=p.x<W*.5?-1:1;
- if(aim)smashZone(p);
+ if(aim){smashZone(p);if(k!=='warp')fracture(p.x,p.y,1)}
  if(k==='snow'||k==='slag'){
-  if(props.length>=22){const old=props.find(q=>q!==ball&&q!==drag?.body&&q!==roomFX.duct);if(old)remove(old)}
+  reserveSlot();
   const x=p.x-s*Math.min(340,W*.4),y=clamp(p.y-45,60,F-54),a=Math.atan2(p.y-y,p.x-x);
   const b=item(k,x,y);b.setBullet(true);b.setLinearVelocity(V(28*Math.cos(a),28*Math.sin(a)-1.8));b.setAngularVelocity(s*14);
   noise(.22,.38,900);chirp(210,60,.31,.1,'triangle');return b
@@ -189,10 +192,10 @@ function zoneStep(dt){
     f.hit=true;f.life=0;
     zoneHit(u,fire?174:86,fire?(dx<0?11:-11):rand(-5,5),fire?-18:10,fire?110:45);
     burst(u.x,u.y,15,fire?'spark':'shard');zoneEffect('wave',u,.33,{size:fire?132:67});shake=fire?7:3;
-    noise(.23,.22,fire?520:3900);smashZone(u)
+    noise(.23,.22,fire?520:3900);smashZone(u);fracture(u.x,u.y,fire?2:1)
    }
   }else if(f.k==='nova'&&a>=.36&&!f.hit){
-   f.hit=true;shake=10;noise(.7,.47,560);burst(f.x,f.y,24);
+   f.hit=true;fracture(f.x,f.y,2);shake=10;noise(.7,.47,560);burst(f.x,f.y,24);
    const radius=f.core?Math.max(W,F):330;
    zoneHit(f,radius,dx<0?17:-17,f.core?18:-20,130);
    if(dist(f,r.port)<radius)breakVent(12,2);
@@ -216,7 +219,8 @@ function zoneStep(dt){
    for(const b of props)if(Math.abs(pos(b).y-f.y)<123)impulse(b,dt*39*f.s,-dt*18)
   }else if(f.k==='ufo'||f.k==='vacuum'){
    const ship=f.k==='ufo';
-   const inside=ship?Math.abs(dx)<160:true;
+   const inside=ship?Math.abs(dx)<160:dist(f,p)<220;
+   if(!ship&&bot.mode==='idle')wakeBot();
    if(inside&&!f.hit){wakeBot();f.hit=true;award(p.x,p.y,75)}
    const y=ship?168:f.y;
    for(const b of [...props,...parts]){

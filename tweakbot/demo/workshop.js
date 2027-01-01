@@ -91,7 +91,7 @@ function gadgetArt(k){
  }
 }
 function roomSetup(){
- roomFX={fields:[],shots:[],guns:[],marks:[],steam:0,ice:0,shock:0,lampCD:0,soundLock:0,pan:0};
+ roomFX={breaches:[],leaks:[],fields:[],shots:[],guns:[],marks:[],steam:0,ice:0,shock:0,lampCD:0,soundLock:0,pan:0};
  placeFittings();
  let d=roomFX.duct=make('static',roomFX.port.x,roomFX.port.y,'duct');
  box(d,146,44,1.3,.42);d.radius=74
@@ -106,7 +106,7 @@ function placeFittings(){
 function breakVent(dx,dy){
  const r=roomFX,d=r.duct;
  if(!d.isStatic())return;
- if(props.length>=22){const old=props.find(q=>q!==ball&&q!==drag?.body);if(old)remove(old)}
+ reserveSlot();d.tidy=true;
  d.setType('dynamic');d.prop=true;d.born=time;props.push(d);
  impulse(d,dx||5,dy||2);d.setAngularVelocity(-6);
  if(zone)rupture();else r.steam=3.4;shake=7;burst(r.port.x,r.port.y,17,'bolt');clang(.7);noise(.8,.32,3600);
@@ -199,7 +199,7 @@ function hitShot(s,b){
  if(k==='salvo'){
   explode({k:'salvo',getPosition:()=>v(x,y)});smashMark(x,y);return
  }
- if(!b){smashMark(x,y);return}
+ if(!b){fracture(x,y,k==='laser'?2:1);smashMark(x,y);return}
  if(b.robot){
   const power={laser:25,pulse:5,scatter:9,frost:4}[k];
   wakeBot();bot.shock=.5;
@@ -239,7 +239,9 @@ function stepShot(s,dt){
  if(vent.isStatic())for(let off of [-50,0,50])test({x:roomFX.port.x+off,y:roomFX.port.y},31,vent);
  if(!s.auto){
   for(const b of props)if(!b.destroy)test(pos(b),Math.min(55,b.radius),b);
-  if(homing&&dist(s,goal)<=len&&nearest>dist(s,goal))nearest=dist(s,goal)
+  // A manually aimed shot can hit the backdrop, unless a body blocks it.
+  const remaining=dist(s,goal);
+  if(k!=='scatter'&&remaining<=len&&nearest>remaining){nearest=remaining;victim=null}
  }
  s.x+=s.dx*Math.min(nearest,len);s.y+=s.dy*Math.min(nearest,len);
  const outX=s.x<5||s.x>W-5,outY=s.y<5||s.y>F-5;
@@ -256,7 +258,7 @@ function stepShot(s,dt){
  if(laser){s.beam=true;s.life=.19}else s.life=0
 }
 function extrasStep(dt){
- if(zone)zoneStep(dt);
+ leaks(dt);if(zone)zoneStep(dt);
  const r=roomFX;
  r.shock-=dt;r.lampCD-=dt;r.steam-=dt;
  if(r.ice>0){
@@ -320,6 +322,7 @@ function drawFittings(){
   dot(0,0,55,rad(0,0,55,'#00061bd1','#0b09148c','#11030000'));
   for(let i=0;i<7;i++)at(0,0,i*.91,()=>path('M4 0L20 3L27 -2L43 2',null,'#1b152160',2))
  },m.size);
+ drawBreaches();
  if(zone)return zoneFittings();
  // The two pipe sockets remain when the coupler breaks free.
  at(p.x,p.y,0,()=>{

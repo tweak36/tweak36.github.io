@@ -77,7 +77,7 @@ function spawnRobot(){
  }
 }
 function item(k,x,y,a=0,fromRack=false){
- let b=make('dynamic',x,y,k,a);b.on=fromRack;b.prop=true;b.radius=(toolByKey[k]?.[2]||116)*.5;
+ let b=make('dynamic',x,y,k,a);b.on=fromRack;b.prop=true;b.tidy=fromRack;b.radius=(toolByKey[k]?.[2]||116)*.5;
  switch(k){
  case 'snow':case 'slag':shape(b,Circle(47/P),k==='snow'?2.3:1.6,k==='snow'?.86:.59,.27);break;
  case 'ball':shape(b,Circle(41/P),1.1,.89,.26);break;
@@ -156,7 +156,9 @@ function award(x,y,value){
  if(!started||time>activeUntil)return;
  combo=chain>0?Math.min(10,combo+1):1;chain=1.35;
  let n=value*combo;points(n);
- effects.push({type:'points',x:clamp(x,70,W-70),y:clamp(y,146,F-35),vy:-118,vx:rand(-36,36),life:.8,d:.8,caption:'+'+n})
+ const recent=effects.find(f=>f.type==='points'&&f.life>.49);
+ if(recent){recent.value+=n;recent.caption='+'+recent.value;return}
+ effects.push({type:'points',x:clamp(x,70,W-70),y:clamp(y,184,F-35),vy:-103,vx:rand(-36,36),life:.8,d:.8,value:n,caption:'+'+n})
 }
 function crack(speed,x,y,b){
  if(drag?.body?.robot||speed<18||time-bot.lastBreak<2||bot.mode==='repair')return;
@@ -172,11 +174,13 @@ function hitEvents(){
   if(!started)continue;
   if((a===roomFX.duct||b===roomFX.duct)&&speed>5.4)breakVent(x>roomFX.port.x?-5:5,4);
   damage(a,speed);damage(b,speed);
+  if(speed>10&&(a.k==='wall'||b.k==='wall'))fracture(x,y,speed>23?2:1);
   let victim=a.robot?a:b.robot?b:null;
   if(victim&&bot.mode==='repair')continue;
   if(victim){
    if(bot.mode==='idle')wakeBot();
    gadgetImpact(a===victim?b:a,victim,x,y);
+   if(zone&&(a===ball||b===ball))pendulumHit(x,y);
    bot.shock=.48;if(speed>12)bot.dizzy=.85;
    if(speed>14)smashMark(x,y);
    crack(speed,x,y,victim);
@@ -192,6 +196,9 @@ function hitEvents(){
 }
 function explode(b){
  let p=pos(b),power=b.k==='barrel'?27:21;
+ fracture(p.x,p.y,b.k==='salvo'?2:3);
+ if(zone===2&&b.k==='barrel')zoneEffect('drift',p,1.6,{s:p.x>W/2?-1:1});
+ if(zone===3&&b.k==='barrel')zoneEffect('nova',p,.8);
  burst(p.x,p.y,32);burst(p.x,p.y,9,'bolt');
  effects.push({x:p.x,y:p.y,type:'boom',vx:0,vy:0,life:.42,d:.42});
  shake=13;flash=.16;beacon=1;noise(.72,.9,1200);chirp(145,26,.6,.29,'triangle');
@@ -211,7 +218,7 @@ function remove(b){
 }
 function recycle(){
  for(let b of [...props])if(b.destroy){
-  if(b.k==='crate'){let p=pos(b);burst(p.x,p.y,18,'wood');noise(.24,.45,2100)}
+  if(b.k==='crate'){let p=pos(b);burst(p.x,p.y,18,['wood','spark','shard','bolt'][zone]);noise(.24,.45,2100)}
   else explode(b);
   remove(b)
  }
@@ -310,7 +317,7 @@ function physics(dt){
  if(chain<=0&&combo){combo=0;points()}
  if(drag?.joint)drag.joint.setTarget(v(clamp(cursor.x,6,W-6),clamp(cursor.y,8,F)));
  extrasStep(dt);robotStep(dt);gadgets(dt);machinery(dt);
- world.step(dt,10,5);hitEvents();recycle();
+ world.step(dt,10,5);hitEvents();recycle();tidy(dt);
  for(let b of [...parts,...props]){
   let p=pos(b),u=b.getLinearVelocity(),sp=u.length();
   if(sp>45)b.setLinearVelocity(V(u.x*45/sp,u.y*45/sp));
@@ -340,7 +347,7 @@ function startDrag(e,key,btn){
   if(Math.abs(p.x-pos(press).x)<79&&Math.abs(p.y-pos(press).y)<57){slam();return}
   if(dist(p,coil)<54){zap();return}
   if(Math.abs(p.x-anchor.x)<38&&p.y<pos(ball).y){activate(ball);started=true;return}
-  if(p.y<F){started=true;burst(p.x,p.y,5);chirp(180,95,.11);for(let b of parts)if(dist(pos(b),p)<168){wakeBot();impulse(b,(pos(b).x-p.x)*.08,-6)}}
+  if(p.y<F){started=true;fracture(p.x,p.y);burst(p.x,p.y,5);chirp(180,95,.11);for(let b of parts)if(dist(pos(b),p)<168){wakeBot();impulse(b,(pos(b).x-p.x)*.08,-6)}}
   return
  }
  e.preventDefault();
@@ -353,6 +360,7 @@ function startDrag(e,key,btn){
   wakeBot();for(const s of props)if(s.k==='spring')s.bursts=3
  }
  if(body.k==='spring')body.bursts=2;
+ if(body.prop&&body!==ball){body.tidy=true;body.rest=0}
  drag.joint=world.createJoint(new MouseJoint({maxForce:Math.max(1750,body.getMass()*650),frequencyHz:11,dampingRatio:.86},ground,body,v(p.x,p.y)));
  body.setAwake(true);chirp(body.robot?460:250,body.robot?760:420,.075)
 }
@@ -413,7 +421,7 @@ function launch(key,p,manual,vx=0,vy=0){
  if(!manual&&station){x=clamp(target.x-s*(key==='spring'?54:190),62,W-62);y=key==='spring'?F-52:Math.max(88,F-295)}
  if(!manual&&['anvil','mine'].includes(key)){x=clamp(target.x,74,W-74);y=clamp(target.y-405,84,F-85)}
  if(!manual&&key==='spring'){x=clamp(target.x,63,W-63);y=F-48}
- if(props.length>=22){let old=props.find(b=>b!==ball&&b!==roomFX.duct&&b!==drag?.body);if(old)remove(old)}
+ reserveSlot();
  let a=key==='rocket'?Math.atan2(target.y-y,target.x-x)+Math.PI/2:station?0:s*toolByKey[key][4];
  if(manual&&key==='rocket'&&Math.hypot(vx,vy)>2)a=Math.atan2(vy,vx)+Math.PI/2;
  let b=item(key,x,y,a,true);b.charge=3.8;
@@ -550,6 +558,7 @@ function shadow(b,rx){
  at(p.x,F+2,0,()=>dot(0,0,1,rad(0,0,1,'#00091ed9','#02092485','#02091800')),rx*(2-d),rx*.21)
 }
 function drawChain(){
+ if(zone)return tether();
  let p=pos(ball),dx=p.x-anchor.x,dy=p.y-anchor.y,a=Math.atan2(dy,dx)-Math.PI*.5,len=Math.hypot(dx,dy)-50;
  at(anchor.x,anchor.y,a,()=>{
   for(let i=0;i<len;i+=15){
@@ -589,6 +598,9 @@ function drawRobot(){
  }
 }
 function drawProp(b){
+ if(b.rest>8){c.save();c.globalAlpha=clamp(9-b.rest,0,1);paintProp(b);c.restore()}else paintProp(b)
+}
+function paintProp(b){
  let p=pos(b);
  if(zone&&b===roomFX.duct)return at(p.x,p.y,b.getAngle(),capsule);
  if(b.k==='vortex')for(let i=0;i<3;i++)at(p.x,p.y,time*5+i*TAU/3,()=>{
@@ -707,14 +719,15 @@ function slam(){
 }
 function zap(){
  if(arc>0)return;
- started=true;activeUntil=time+6;arc=.42;wakeBot();bot.shock=.7;bot.dizzy=1;
+ started=true;activeUntil=time+6;if(zone)return machineStrike();
+ arc=.42;wakeBot();bot.shock=.7;bot.dizzy=1;
  let p=pos(chest);
  for(let q of parts)impulse(q,(W*.5-p.x)*.018+rand(-5,4),rand(-17,-9));
  chest.setAngularVelocity(-12);shake=5;burst(p.x,p.y,24);
  award(p.x,p.y,70);noise(.37,.25,5000);chirp(790,60,.38,.045,'sawtooth');chirp(180,950,.2,.04,'square',.06)
 }
 function machinery(dt){
- arc-=dt;
+ arc-=dt;if(zone)sweep(dt);
  let goal=time<ball.until?F-168:ball.short;
  if(ball.lengthPx!==goal){
   ball.lengthPx+=clamp(goal-ball.lengthPx,-dt*470,dt*Math.max(875,F*2));
@@ -737,12 +750,13 @@ function machinery(dt){
    award(p.x+80,p.y,100);burst(p.x,p.y,17,'bolt')
   }
  }
- if(t<.3&&t+dt>=.3){shake=8;burst(p.x,F-26,22);clang(.62);noise(.3,.35,350)}
+ if(t<.3&&t+dt>=.3){if(zone)dropMachine();shake=8;burst(p.x,F-26,22);clang(.62);noise(.3,.35,350)}
  press.setLinearVelocity(v(0,(next-p.y)/dt));
  press.clock+=dt;
  if(t>=1.03){press.clock=0;press.kicked=false;press.setLinearVelocity(V(0,0))}
 }
 function drawMachinery(){
+ if(zone)return machineArt();
  let p=pos(press);
  at(p.x,p.y,0,()=>{
   for(let x of [-42,42]){

@@ -7,6 +7,7 @@ const tools=[
 ];
 const toolByKey=Object.fromEntries(tools.map(v=>[v[0],v]));
 function drawItem(kind,t=0,active=false){
+ if(zone&&skinKeys.has(kind))return skin(kind);
  switch(kind){
  default:gadgetArt(kind);break;
  case 'hammer':
@@ -92,6 +93,7 @@ function sprite(id,w,h,fn){
  c.drawImage(sprites.get(id),-w/2,-h/2,w,h)
 }
 function toolImage(key,t,on){
+ if(zone&&skinKeys.has(key))return skinSprite(key);
  if(key==='fan'||key==='rocket'&&on||key==='bomb')drawItem(key,t,on);
  else sprite(key,168,168,()=>drawItem(key))
 }
