@@ -223,6 +223,7 @@ function pendulumHit(x,y){
 function tidy(dt){
  for(const b of [...props]){
   if(!b.tidy||b.destroy)continue;
+  if(roomFX.secret.flood){b.rest=0;continue}
   const active=drag?.body===b||b.countdown!==undefined||b.pulse>0||
    (b.on&&['magnet','fan','rocket','bomb'].includes(b.k))||
    b.getLinearVelocity().length()>1.25||Math.abs(b.getAngularVelocity())>1.4;
@@ -246,10 +247,14 @@ function fracture(x,y,power=1,aimed=false){
   h={u,v,angle:rand(0,TAU),hp:3,next:0};
   list.push(h)
  }
- if(!h.hp){if(aimed)trySpacewalk(h);return}
+ if(!h.hp){
+  if(aimed){if(zone===4)floodReef(h);else trySpacewalk(h)}
+  return
+ }
  if(h.next>time)return;
  h.next=time+.10;h.hp=Math.max(0,h.hp-power);
  if(h.hp)return;
+ if(zone===4&&aimed&&floodReef(h))return;
  if(aimed)trySpacewalk(h);
  if(roomFX.secret.flight)return;
  const p={x:h.u*W,y:h.v*F};
@@ -305,7 +310,7 @@ function drawBreaches(){
  // The repair is part of the glass. It stays in the background even after the
  // oldest damage marks roll off the list, and never draws over the rescued bot.
  const {seal,flight}=roomFX.secret;
- if(seal&&(!flight||flight.t>=1.34)){
+ if(seal&&(!flight||flight.t>=1.34)&&(!roomFX.secret.flood||roomFX.secret.flood.t>=reefFill)){
   at(seal.u*W,seal.v*F,seal.angle,()=>{
    sprite('mendedGlass',148,132,()=>{
     const d='M-65 -25L-47 -18L-39 -20L-15 0L-5 -4L7 8L30 3L41 15L60 17M-15 0L-13 19L-23 30L-24 46M7 8L18 -11L13 -29L25 -48M-13 19L0 26L6 36M18 -11L34 -19';

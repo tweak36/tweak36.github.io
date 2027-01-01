@@ -274,7 +274,7 @@ function extrasStep(dt){
   }
  }
  if(started&&(time<activeUntil||drag)&&r.lampCD<=0){
-  if(parts.some(b=>dist(pos(b),r.light)<b.radius+48))zapLamp()
+  if(parts.some(b=>dist(pos(b),r.light)<b.radius+48&&(!r.secret.flood||b.getLinearVelocity().length()>10)))zapLamp()
  }
  if(r.steam>0){
   for(let b of [...parts,...props]){

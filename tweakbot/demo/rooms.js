@@ -185,7 +185,7 @@ function rupture(){
 }
 function zoneStep(dt){
  const r=roomFX;
- if(started&&r.lampCD<=0&&props.some(b=>b!==ball&&b.getLinearVelocity().length()>4&&dist(pos(b),r.light)<b.radius+41))wreckCeiling();
+ if(started&&r.lampCD<=0&&props.some(b=>b!==ball&&b.getLinearVelocity().length()>(r.secret.flood?10:4)&&dist(pos(b),r.light)<b.radius+41))wreckCeiling();
  for(let b of props){
   if(b.k==='slag'&&b!==drag?.body&&time-b.born>1.28)b.destroy=true;
   if(b.k==='snow'&&b!==drag?.body&&time-b.born>3){const p=pos(b);burst(p.x,p.y,12,'shard');b.melt=true}
