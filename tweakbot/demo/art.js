@@ -8,6 +8,7 @@ const tools=[
 const toolByKey=Object.fromEntries(tools.map(v=>[v[0],v]));
 function drawItem(kind,t=0,active=false){
  switch(kind){
+ default:gadgetArt(kind);break;
  case 'hammer':
   metal(-10,-29,20,90,yellow,5);
   metal(-13,13,26,50,dark,6);
@@ -92,9 +93,9 @@ function sprite(id,w,h,fn){
 }
 function toolImage(key,t,on){
  if(key==='fan'||key==='rocket'&&on||key==='bomb')drawItem(key,t,on);
- else sprite(key,156,156,()=>drawItem(key))
+ else sprite(key,168,168,()=>drawItem(key))
 }
 function drawToolIcon(canvas,tool){
- setup(canvas.getContext('2d'));let s=123/Math.max(tool[2],tool[3]);
+ setup(canvas.getContext('2d'));let s=(guns.has(tool[0])?153:tool[0]==='magnet'?109:123)/Math.max(tool[2],tool[3]);
  c.translate(90,72);c.scale(s,s);c.rotate(tool[4]);drawItem(tool[0]);setup(ctx)
 }

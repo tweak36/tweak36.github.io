@@ -37,6 +37,16 @@ button:focus-visible{outline:4px solid white;outline-offset:3px}
 #score small{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);white-space:nowrap;letter-spacing:1px;font:16px Lilita;background:#07172e;border:2px solid #527692;color:#ffe698;border-radius:15px;padding:1px 12px}
 #score b{position:absolute;top:88px;color:#ffdf53;left:0;width:100%;text-align:center;font:27px Lilita;filter:drop-shadow(1px 3px #141526);-webkit-text-stroke:4px #321b36;paint-order:stroke}
 #tray{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;display:grid;grid-template-columns:repeat(10,var(--slot));padding:8px;gap:6px;border:4px solid #040e20;border-radius:25px;background:linear-gradient(#ccdef0,#547395 9%,#273c5c 30%,#0e1e3b 89%,#263e5c);box-shadow:0 6px #030b1b,0 10px 16px #0108169e,inset 0 2px #eefaff}
+#tray{padding-right:80px}
+#nextRack{position:absolute;right:8px;top:8px;bottom:8px;width:64px;border-radius:15px;border:3px solid #07162c;background:linear-gradient(#ffe36b,#ff9b03 50%,#fc6606);box-shadow:inset 0 -6px #bb3f04,inset 0 3px #fff6ac,0 2px 3px #081532;display:flex;align-items:center;justify-content:center;gap:4px;flex-direction:column}
+#nextRack svg{width:36px;filter:drop-shadow(0 3px 1px #9f3d00)}
+#nextRack.back svg{transform:scaleX(-1)}
+#nextRack span{font:21px Lilita;color:#361b1c}
+#nextRack:active{filter:brightness(1.2)}
+#nextRack:hover{box-shadow:0 0 14px #ff8c13,inset 0 3px white}
+.compact #tray{padding-right:95px}
+.compact #nextRack{width:79px}
+.compact #nextRack span{font-size:26px}
 .tool{width:var(--slot);height:calc(var(--slot) * .95);border-radius:15px;position:relative;border:2px solid #071427;box-shadow:inset 0 2px #7999bb,inset 0 -4px #091426,0 1px 1px #6c8ea4;background:radial-gradient(ellipse at 50% 45%,#435e84,transparent 75%),linear-gradient(#233653,#101f3a);transition:transform .12s}
 .tool canvas{width:88%;height:76%;position:absolute;top:0;left:6%;filter:drop-shadow(0 4px 1px #0008)}
 .tool span{position:absolute;bottom:6%;left:0;width:100%;font:calc(var(--slot)*.169) Lilita;letter-spacing:.3px;text-shadow:0 2px 2px #000;text-transform:uppercase}
@@ -65,11 +75,11 @@ button:focus-visible{outline:4px solid white;outline-offset:3px}
 <button class="round" id="slow" aria-label="Slow motion" title="Slow motion (S)" aria-pressed="false"><svg viewBox="0 0 36 36" fill="none" stroke="white" stroke-width="3.4" stroke-linecap="round"><circle cx="18" cy="21" r="12.5"/><path d="M14 3h8m-4 1v4m10 3 3-3M18 21l5-7"/><circle cx="18" cy="21" r="1"/></svg></button>
 <button class="round" id="reset" aria-label="Reset workshop" title="Reset workshop (R)"><svg viewBox="0 0 36 36" fill="white"><path d="M9 10a13 13 0 1 1-3 13" stroke="white" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M3 3v14h14Z"/></svg></button>
 </div>
-<div id="tray" aria-label="Workshop tools"></div><div role="status" id="message"></div>
+<div id="tray" aria-label="Workshop tools"><button id="nextRack" aria-label="More tools"><svg viewBox="0 0 40 42"><path d="M10 6L29 21 10 36" stroke="#63300c" stroke-width="15" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M10 6L29 21 10 36" stroke="white" stroke-width="9" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg><span id="pageNum">1/2</span></button></div><div role="status" id="message"></div>
 </div>
 <div id="load"><img src="assets/tweakfails-icon-192.png" alt="">Warming up the workshop…</div>
 </main>
 <script src="vendor/planck.min.js"></script>
-<script src="studio.js"></script><script src="art.js"></script>
-<script src="game.js?v=throw2"></script>
+<script src="studio.js"></script><script src="art.js?v=rack3"></script><script src="workshop.js?v=rack3"></script>
+<script src="game.js?v=rack3"></script>
 </body></html>
