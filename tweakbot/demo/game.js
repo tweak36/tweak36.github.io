@@ -122,6 +122,7 @@ function damage(b,speed){
  if(!b.prop)return;
  // Water cushions impacts from the current. Hard throws and armed tools still work.
  if(roomFX.secret.flood?.swimming&&pos(b).y>waterY(roomFX.secret.flood))speed*=.53;
+ if(roomFX.secret.lava&&pos(b).y>magmaY(roomFX.secret.lava,pos(b).x))speed*=.45;
  if(b.k==='mine'&&speed>4.8&&time-b.born>.09)b.destroy=true;
  if((b.k==='crate'&&speed>10.3)||(b.k==='barrel'&&speed>8)||(b.k==='rocket'&&b.on&&speed>7&&time-b.born>.15))b.destroy=true;
  if(b.k==='bomb'&&speed>9)b.fuse=Math.min(b.fuse,.16);
@@ -143,7 +144,7 @@ function collision(contact){
  let p=m.points[0],pa=a.getLinearVelocityFromWorldPoint(p),pb=b.getLinearVelocityFromWorldPoint(p);
  let speed=(pa.x-pb.x)*m.normal.x+(pa.y-pb.y)*m.normal.y;
  let spring=a.k==='spring'?a:b.k==='spring'?b:null;
- if(spring&&time<activeUntil&&spring.bursts!==0&&(a.robot||b.robot||a.prop&&b.prop)&&speed>1.25)breaking.push({spring,victim:spring===a?b:a});
+ if(spring&&time<activeUntil&&spring.bursts!==0&&(a.robot||b.robot||a.prop&&b.prop)&&speed>(roomFX.secret.lava?10:1.25))breaking.push({spring,victim:spring===a?b:a});
  if(speed<4.6||a.cool>time||b.cool>time)return;
  if(a.k!=='wall')a.cool=time+.12;if(b.k!=='wall')b.cool=time+.12;
  breaking.push({a,b,speed,x:p.x*P,y:p.y*P})
@@ -236,7 +237,7 @@ function robotStep(dt){
  bot.shock-=dt;bot.dizzy-=dt;
  bot.hold=!!drag?.body?.robot;bot.flying=Math.abs(chest.getLinearVelocity().y)>4;
  let h=pos(head),k=Math.max(55,dist(cursor,h));bot.look={x:(cursor.x-h.x)/k,y:(cursor.y-h.y)/k};
- if(roomFX.secret.flood?.swimming){bot.loose=bot.settled=0;return}
+ if(roomFX.secret.flood?.swimming||roomFX.secret.lava?.lit&&roomFX.secret.lava.level>.01){bot.loose=bot.settled=0;return}
  if(bot.mode==='idle')bot.clearLedge=parts.some(q=>pos(q).y<F-325);
  if(bot.mode==='loose'){
   if(bot.hold){bot.loose=bot.settled=0;return}
@@ -326,6 +327,7 @@ function physics(dt){
  if(drag?.joint)drag.joint.setTarget(v(clamp(cursor.x,6,W-6),clamp(cursor.y,8,F)));
  extrasStep(dt);robotStep(dt);gadgets(dt);machinery(dt);
  if(roomFX.secret.flood)floodStep(roomFX.secret.flood,dt);
+ if(roomFX.secret.lava)lavaStep(roomFX.secret.lava,dt);
  world.step(dt,10,5);hitEvents();recycle();tidy(dt);
  for(let b of [...parts,...props]){
   let p=pos(b),u=b.getLinearVelocity(),sp=u.length();
@@ -669,12 +671,16 @@ function render(){
  if(shake>.5){c.translate(rand(-shake,shake),rand(-shake,shake));c.translate(W/2,H/2);c.scale(1+shake*.003,1+shake*.003);c.translate(-W/2,-H/2)}
  drawRoom();drawFittings();
  if(roomFX.secret.flood)floodBack(roomFX.secret.flood);
+ if(roomFX.secret.lava)foundryBack(roomFX.secret.lava);
  if(zone>=4)chainArt();drawToyTrails();drawCastShadows();drawMachinery();
  for(let b of props)shadow(b,b.radius*1.45);
  if(!roomFX.secret.flight){shadow(chest,92);for(let b of parts)if(pos(b).y>F-90)shadow(b,b.radius*1.7)}
- drawChain();drawProp(ball);if(!roomFX.secret.flight)drawRobot();
+ drawChain();drawProp(ball);
+ if(roomFX.secret.lava)botFlames(roomFX.secret.lava);
+ if(!roomFX.secret.flight)drawRobot();
  for(let b of props)if(b!==ball)drawProp(b);
  if(roomFX.secret.flood)floodFront(roomFX.secret.flood);
+ if(roomFX.secret.lava)foundryFront(roomFX.secret.lava);
  if(roomFX.secret.flight)flightScene();else{drawArsenal();if(zone)zoneFront()}
  secretOverlay();
  if(!started&&!zone)guide();

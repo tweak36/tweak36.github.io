@@ -2,7 +2,7 @@
 // Room-local state. No timers survive a room change, pause, or reset.
 const secretNames=['Short Circuit','Solar Forge','Deep Freeze','Spacewalk','Kraken Wake','Thunder Loop'];
 function freshSecret(){
- return {sequence:null,readyAt:0,power:-20,spin:-20,heat:-20,cold:-20,smash:-20,seal:null,flight:null,flood:null,found:false}
+ return {sequence:null,readyAt:0,power:-20,spin:-20,heat:-20,cold:-20,smash:-20,seal:null,flight:null,flood:null,lava:null,found:false}
 }
 function discover(){
  const s=roomFX.secret;

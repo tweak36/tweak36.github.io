@@ -177,7 +177,7 @@ function wreckCeiling(){
 }
 function rupture(){
  const p=roomFX.port;
- if(zone===1)zoneEffect('spill',p,4);
+ if(zone===1)burstLavaPipe();
  if(zone===2)zoneEffect('drift',{x:p.x,y:p.y},2,{s:1,pipe:true});
  if(zone===3)zoneEffect('vacuum',p,3.25);
  if(zone>=4)castWeather(zone===4?'bubble':'twister',pos(chest))
@@ -185,7 +185,7 @@ function rupture(){
 }
 function zoneStep(dt){
  const r=roomFX;
- if(started&&r.lampCD<=0&&props.some(b=>b!==ball&&b.getLinearVelocity().length()>(r.secret.flood?10:4)&&dist(pos(b),r.light)<b.radius+41))wreckCeiling();
+ if(started&&r.lampCD<=0&&props.some(b=>b!==ball&&b.getLinearVelocity().length()>(r.secret.lava?16:r.secret.flood?10:4)&&dist(pos(b),r.light)<b.radius+41))wreckCeiling();
  for(let b of props){
   if(b.k==='slag'&&b!==drag?.body&&time-b.born>1.28)b.destroy=true;
   if(b.k==='snow'&&b!==drag?.body&&time-b.born>3){const p=pos(b);burst(p.x,p.y,12,'shard');b.melt=true}
@@ -210,17 +210,13 @@ function zoneStep(dt){
    zoneHit(f,radius,dx<0?17:-17,f.core?18:-20,130);
    if(dist(f,r.port)<radius)breakVent(12,2);
    if(dist(f,r.light)<radius&&r.lampCD<=0)wreckCeiling()
-  }else if(f.k==='geyser'||f.k==='spill'){
-   const spill=f.k==='spill';
+  }else if(f.k==='geyser'){
    if(a<.14)continue;
-   if(spill){f.x=r.port.x+Math.min(1,a*.82)*W*.4;f.y=F-35}
    if(a>=(f.next||0)){
     f.next=a+.26;
-    zoneHit({x:f.x,y:spill?F-34:clamp(p.y,72,F)},spill?108:78,dx>0?-3:3,spill?-17:-22,60);
-    if(!spill){
-     if(Math.abs(r.light.x-f.x)<60&&r.lampCD<=0)wreckCeiling();
-     for(const b of props)if(Math.abs(pos(b).x-f.x)<73)impulse(b,0,-18)
-    }
+    zoneHit({x:f.x,y:clamp(p.y,72,F)},78,dx>0?-3:3,-22,60);
+    if(Math.abs(r.light.x-f.x)<60&&r.lampCD<=0)wreckCeiling();
+    for(const b of props)if(Math.abs(pos(b).x-f.x)<73)impulse(b,0,-18)
    }
   }else if(f.k==='drift'){
    const inRange=Math.abs(f.y-p.y)<196&&(!f.pipe||p.x>f.x);
@@ -297,13 +293,6 @@ function zoneFittings(){
   const a=f.d-f.life;
   c.save();c.globalAlpha=clamp(f.life*4,0,1);
   if(f.weather)weatherArt(f,a);
-  else if(f.k==='spill'){
-   const h=F-p.y;
-   for(let [width,color] of [[52,'#ff2404'],[34,'#ff9000'],[12,'#ffee3b']])
-    path('M'+p.x+' '+p.y+'q95 -20 95 '+(h-20)+'L'+f.x+' '+(F-22),null,color,width);
-   oval(f.x,F-24,114,21,'#ff7000','#ffb212',5);
-   for(let i=0;i<24;i++)dot(f.x+Math.sin(i*39)*99,F-28-35*((a*2+i*.17)%1),3+i%6,'#fff945')
-  }
   if(f.k==='geyser'){
    let y=F*(1-clamp((a-.12)*3,0,.94));
    oval(f.x,F-9,95,17,'#fb4202','#fff376',5);
