@@ -234,7 +234,8 @@ function explode(b){
  fracture(p.x,p.y,b.k==='salvo'?2:3);
  if(zone===2&&b.k==='barrel')zoneEffect('drift',p,1.6,{s:p.x>W/2?-1:1});
  if(zone===3&&b.k==='barrel')zoneEffect('nova',p,.8);
- if(zone===6&&b.k==='barrel')castHaunt('hex',p);
+ if(zone===7&&b.k==='barrel')castPaleo('quake',p);
+ else if(zone===6&&b.k==='barrel')castHaunt('hex',p);
  else if(zone>=4&&b.k==='barrel')castWeather(zone===4?'bubble':'thunder',p)
  burst(p.x,p.y,32);burst(p.x,p.y,9,'bolt');
  effects.push({x:p.x,y:p.y,type:'boom',vx:0,vy:0,life:.42,d:.42});
@@ -255,7 +256,7 @@ function remove(b){
 }
 function recycle(){
  for(let b of [...props])if(b.destroy){
-  if(b.k==='crate'){let p=pos(b);burst(p.x,p.y,18,['wood','spark','shard','bolt','shard','spark','shard'][zone]);noise(.24,.45,2100)}
+  if(b.k==='crate'){let p=pos(b);burst(p.x,p.y,18,['wood','spark','shard','bolt','shard','spark','shard','wood'][zone]);noise(.24,.45,2100)}
   else explode(b);
   remove(b)
  }
@@ -268,7 +269,7 @@ function robotStep(dt){
  bot.shock-=dt;bot.dizzy-=dt;
  bot.hold=!!drag?.body?.robot;bot.flying=Math.abs(chest.getLinearVelocity().y)>4;
  let h=pos(head),k=Math.max(55,dist(cursor,h));bot.look={x:(cursor.x-h.x)/k,y:(cursor.y-h.y)/k};
- if(roomFX.secret.flood?.swimming||roomFX.secret.lava?.lit&&roomFX.secret.lava.level>.01){bot.loose=bot.settled=0;return}
+ if(roomFX.secret.sequence?.grip||roomFX.secret.flood?.swimming||roomFX.secret.lava?.lit&&roomFX.secret.lava.level>.01){bot.loose=bot.settled=0;return}
  if(bot.mode==='idle')bot.clearLedge=parts.some(q=>pos(q).y<F-325);
  if(bot.mode==='loose'){
   if(bot.hold){bot.loose=bot.settled=0;return}
@@ -383,6 +384,7 @@ function pick(p){
 function startDrag(e,key,btn){
  if(!ready||choosing||drag||e.button>0||roomFX.secret.flight)return;
  wake();activeUntil=time+6;cursor=scenePoint(e);let p=cursor;
+ if(!key&&zone===7&&dist(p,coil)<54){zap();return}
  const body=key?null:pick(p);
  if(!key&&!body){
   if(dist(p,roomFX.light)<56){started=true;zapLamp();return}
@@ -400,6 +402,7 @@ function startDrag(e,key,btn){
  drag={id:e.pointerId,body,key,btn,owner,from:p,last:p,samples:[{...p,t:eventTime(e)}],moved:false};
  if(key){btn.classList.add('hot');chirp(410,710,.095);return}
  if(body.robot){
+  if(roomFX.secret.sequence?.grip)releaseRex(roomFX.secret.sequence,true);
   wakeBot();for(const s of props)if(s.k==='spring')s.bursts=3
  }
  if(body.k==='spring')body.bursts=2;
@@ -701,13 +704,14 @@ function render(){
  drawRoom();drawFittings();
  if(roomFX.secret.flood)floodBack(roomFX.secret.flood);
  if(roomFX.secret.lava)foundryBack(roomFX.secret.lava);
- if(zone===6)hauntedChain();else if(zone>=4)chainArt();
+ if(zone===7)paleoScene();else if(zone===6)hauntedChain();else if(zone>=4)chainArt();
  drawToyTrails();drawCastShadows();drawMachinery();
  for(let b of props)shadow(b,b.radius*1.45);
  if(!roomFX.secret.flight){shadow(chest,92);for(let b of parts)if(pos(b).y>F-90)shadow(b,b.radius*1.7)}
  drawChain();drawProp(ball);
  if(roomFX.secret.lava)botFlames(roomFX.secret.lava);
  if(!roomFX.secret.flight)drawRobot();
+ if(zone===7)rexForeground();
  for(let b of props)if(b!==ball)drawProp(b);
  if(roomFX.secret.flood)floodFront(roomFX.secret.flood);
  if(roomFX.secret.lava)foundryFront(roomFX.secret.lava);
@@ -803,8 +807,10 @@ function workshopBackground(){
 const vertical=main.clientWidth/main.clientHeight<.91;
 Promise.all([loadImage(brand,'assets/tweakfails-wordmark-160h-tm.png'),loadWorkshop(vertical).catch(()=>loadWorkshop(!vertical)),document.fonts.load('32px Lilita'),document.fonts.ready]).then(()=>{
  syncSound();logo();layout();reset();setupRooms();ready=true;render();
- if(new URLSearchParams(location.search).get('room')==='mansion'){
-  $('choose').click();chooseScene(6,true)
+ const slug=new URLSearchParams(location.search).get('room');
+ const initial=slug?zones.findIndex(z=>z.slug===slug):-1;
+ if(initial>0){
+  $('choose').click();chooseScene(initial,true)
  }
  $('load').remove();requestAnimationFrame(frame)
 }).catch(err=>{$('load').textContent='Workshop could not load. Please reload.';console.error(err)});

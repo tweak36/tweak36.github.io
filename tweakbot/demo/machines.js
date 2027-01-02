@@ -1,9 +1,9 @@
 'use strict';
 // The rack and world use the same skins. Keep the Workshop's original art.
-const roomLabels=[{}, {spring:'Bellows',barrel:'Fuel',crate:'Ore'}, {spring:'Floe',barrel:'Coolant',crate:'Ice cube'}, {spring:'Warp pad',barrel:'Plasma',crate:'Cargo'}, {spring:'Buoy',barrel:'Air tank',crate:'Pearls'}, {spring:'Surge',barrel:'Battery',crate:'Dynamo'},{spring:'Jaw',barrel:'Potion',crate:'Chest'}];
+const roomLabels=[{}, {spring:'Bellows',barrel:'Fuel',crate:'Ore'}, {spring:'Floe',barrel:'Coolant',crate:'Ice cube'}, {spring:'Warp pad',barrel:'Plasma',crate:'Cargo'}, {spring:'Buoy',barrel:'Air tank',crate:'Pearls'}, {spring:'Surge',barrel:'Battery',crate:'Dynamo'},{spring:'Jaw',barrel:'Potion',crate:'Chest'},{spring:'Fern',barrel:'Magma',crate:'Fossil'}];
 const skinKeys=new Set(['hammer','spring','crate','barrel','ball','wreck']);
-function alloy(){return [steel,yellow,aqua,plum,aqua,yellow,plum][zone]}
-function glow(){return ['#6bfaff','#ff9727','#69faff','#ea89ff','#57ffe2','#ffdb49','#86ffcf'][zone]}
+function alloy(){return [steel,yellow,aqua,plum,aqua,yellow,plum,lime][zone]}
+function glow(){return ['#6bfaff','#ff9727','#69faff','#ea89ff','#57ffe2','#ffdb49','#86ffcf','#baff58'][zone]}
 function crest(scale){
  at(0,0,0,()=>toolImage(['','geyser','drift','nova','sonar','thunder'][zone]),scale)
 }
@@ -15,6 +15,7 @@ function frostFacet(x,y,w,h){
  },w/46,h/100)
 }
 function skin(k){
+ if(zone===7)return paleoSkin(k);
  if(zone===6)return hauntedSkin(k);
  if(zone>=4)return weatherSkin(k);
  const pal=alloy(),col=glow();
@@ -111,6 +112,7 @@ function tether(){
  })
 }
 function machineArt(){
+ if(zone===7)return paleoMachines();
  if(zone===6)return hauntedMachines();
  if(zone>=4)return weatherMachines();
  const p=pos(press),col=glow();
@@ -162,6 +164,7 @@ function machineArt(){
 }
 
 function machineStrike(){
+ if(zone===7)return clawKnock();
  if(zone===6)return ringMidnight();
  const t=pos(chest);
  arc=.51;wakeBot();bot.shock=.56;bot.dizzy=.9;award(t.x,t.y,70);
@@ -169,14 +172,16 @@ function machineStrike(){
   zoneEffect('geyser',t,.92);noise(.6,.4,610)
  }else if(zone===2){
   zoneEffect('drift',t,1.54,{s:-1});noise(1.2,.25,3800)
- }else if(zone===6)castHaunt('hex',{x:x+90,y:F-70});
+ }
  else if(zone>=4)castWeather(zone===4?'sonar':'thunder',t);
  else activateZone('warp')
 }
 function dropMachine(){
  const x=pos(press).x;
  fracture(x,F-28,2);
- if(zone>=4)castWeather(zone===4?'sonar':'twister',{x:x+74,y:F-88});
+ if(zone===7)castPaleo('quake',{x:x+84,y:F-50});
+ else if(zone===6)castHaunt('hex',{x:x+90,y:F-70});
+ else if(zone>=4)castWeather(zone===4?'sonar':'twister',{x:x+74,y:F-88});
  if(zone===1)zoneEffect('geyser',{x:x+85,y:F-25},.86);
  if(zone===2){
   for(let i=0;i<5;i++)zoneEffect('spike',{x:x+70*i,y:F-14},.42+i*.07,{delay:i*.07});
@@ -252,12 +257,14 @@ function fracture(x,y,power=1,aimed=false){
   list.push(h)
  }
  if(!h.hp){
+  if(zone===7&&aimed)rexBreach(h);
   if(aimed){if(zone===4)floodReef(h);else trySpacewalk(h)}
   return
  }
  if(h.next>time)return;
  h.next=time+.10;h.hp=Math.max(0,h.hp-power);
  if(h.hp)return;
+ if(zone===7&&aimed&&rexBreach(h))return;
  if(zone===4&&aimed&&floodReef(h))return;
  if(aimed)trySpacewalk(h);
  if(roomFX.secret.flight)return;
@@ -266,7 +273,7 @@ function fracture(x,y,power=1,aimed=false){
  shake=Math.max(5,shake);
  if(roomFX.leaks.length>=4)roomFX.leaks.shift();
  roomFX.leaks.push({...p,life:1.15});
- chirp([980,250,1440,440,660,380,515][zone],zone===3?1200:155,.5,.06,'triangle')
+ chirp([980,250,1440,440,660,380,515,860][zone],zone===3?1200:155,.5,.06,'triangle')
 }
 function leaks(dt){
  for(let f of roomFX.leaks){

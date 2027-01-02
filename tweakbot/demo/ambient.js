@@ -151,6 +151,7 @@ function zoneAir(offset,width,top,floor){
  if(zone===1)foundryAir(time);
  else if(zone===2)frostAir(time);
  else if(zone===3)orbitAir(time);
+ else if(zone===7)jurassicAir(time);
  else if(zone===6)mansionAir(time);
  else weatherAir(time);
  c.restore()

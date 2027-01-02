@@ -30,6 +30,7 @@ function secretStep(dt){
  const r=roomFX,s=r.secret,q=s.sequence;
  if(!q)return;
  q.t+=dt;
+ if(zone===7)return paleoChainStep(s,q,dt);
  if(zone===6)return hauntChainStep(s,q,dt);
  if(zone>=4)return weatherChain(s,q);
  if(zone===0){

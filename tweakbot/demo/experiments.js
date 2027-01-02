@@ -20,7 +20,11 @@ const experiments=[
  {id:'midnight',room:6,name:'Midnight Guest',hint:'What happens when the clock strikes twelve?',how:'Tap the clock on the right three times to strike midnight.',color:'#8bffdf',
   art:'<path fill="#72fdd0" d="M17 68V41a28 28 0 0 1 56 0v30L60 62 49 74 36 63 24 73z"/><ellipse cx="35" cy="38" rx="5" ry="8"/><ellipse cx="55" cy="38" rx="5" ry="8"/><path d="M36 51q10 14 19 0z" fill="#582594"/>'},
  {id:'coven',room:6,name:'Bat Ballet',hint:'Enchant the bats before they fly away.',how:'Tap Bats, then Hex within three seconds.',color:'#dd92ff',
-  art:'<path fill="#b567fa" d="M35 40Q17 19 8 28l4 28q10-8 16 6l17 9 17-9q6-14 16-6l4-28Q73 19 55 40l2-18-12 10-12-10Z"/><path d="M34 45l7 3m8 0 7-3" stroke="#b1ffce" stroke-width="5"/>'}
+  art:'<path fill="#b567fa" d="M35 40Q17 19 8 28l4 28q10-8 16 6l17 9 17-9q6-14 16-6l4-28Q73 19 55 40l2-18-12 10-12-10Z"/><path d="M34 45l7 3m8 0 7-3" stroke="#b1ffce" stroke-width="5"/>'},
+ {id:'rex',room:7,name:'Rex Rescue',hint:'Something heard you knock on the window.',how:'Tap the green claw button three times or break the middle glass.',color:'#c0ff56',
+  art:'<path fill="#67d349" d="M13 61V28L24 12l15 6 9-5 10 13h13l10 11-4 14H48l20 9-8 12H29Z"/><path fill="#fff4be" d="M49 51l6 9 4-9 7 7 3-7 5 6 2-8"/><circle cx="36" cy="33" r="9" fill="#ffb735"/><circle cx="39" cy="33" r="5"/><path d="M65 36h2"/>'},
+ {id:'herd',room:7,name:'Tiny Stampede',hint:'Shake the nest just after you launch an egg.',how:'Tap Hatch, then Quake within three seconds.',color:'#ffb13b',
+  art:'<path fill="#ff8720" d="M22 61Q6 16 34 22L45 10l12 12Q85 16 67 60Z"/><path fill="#fff8b1" d="M24 49L11 28 36 45M66 49l13-21-25 17"/><path fill="#7bde47" d="M24 49Q43 18 66 49V66Q47 84 24 66Z"/><circle cx="35" cy="51" r="5"/><circle cx="55" cy="51" r="5"/><path fill="#fff" d="M40 63l5-11 5 11z"/>'}
 ];
 function badge(e,earned){
  // The silver version is a blueprint. Full color and a gold bezel signal completion.
@@ -64,8 +68,9 @@ function showDiscovery(){
  clearTimeout(messageTimer);
  el.innerHTML=badge(e,true)+'<span><small>'+(daily?'DAILY COMPLETE':first?(count===experiments.length?'ALL FOUND':'NEW DISCOVERY  '+count+'/'+experiments.length):'REPLAY')+'</small>'+(daily||e.name)+'</span>';
  el.classList.add('show','prize');
+ if(e.id==='herd')el.classList.add('aboveHerd');
  messageTimer=setTimeout(()=>{
-  el.classList.remove('show','prize');el.textContent='';showDiscovery()
+  el.classList.remove('show','prize','aboveHerd');el.textContent='';showDiscovery()
  },first?2600:1450)
 }
 function logEvent(id){
@@ -96,5 +101,5 @@ function showExperiments(open){
   };
   list.appendChild(b)
  }
- $('clue').textContent=stamps.size===experiments.length?'Workshop complete! Which experiment will you repeat?':'Find every reaction across all seven rooms.';$('goRoom').hidden=true
+ $('clue').textContent=stamps.size===experiments.length?'Workshop complete! Which experiment will you repeat?':'Find every reaction across all eight rooms.';$('goRoom').hidden=true
 }

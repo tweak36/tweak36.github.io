@@ -125,6 +125,7 @@ button:focus-visible{outline:4px solid white;outline-offset:3px}
 #goRoom{font-size:15px;min-width:72px}
 #undo{position:absolute;right:12px;top:max(56px,12%);font:16px Lilita;color:#fff2b5;z-index:1}
 #message.prize{border-color:#ffdc58;background:linear-gradient(#293454f5,#0a1732f5);display:flex;align-items:center;gap:11px;font-size:28px;text-align:left;line-height:1;white-space:nowrap;padding:5px 17px 5px 8px;pointer-events:none}
+.compact #message.prize.aboveHerd{top:222px;bottom:auto}
 .prize .medal{width:65px}
 .prize small{display:block;font:17px Lilita;color:#ffe466;letter-spacing:1px}
 #hud{--tap:66px}
@@ -268,20 +269,24 @@ button:focus-visible{outline:4px solid white;outline-offset:3px}
 }
 </style>
 <style>
-#suitGrid{grid-template-columns:repeat(6,minmax(0,1fr))}
+#suitGrid{grid-template-columns:repeat(7,minmax(0,1fr))}
 #suitGrid button{font-size:clamp(9px,2.6vw,15px)}
-#roomList .haunted{grid-column:1/-1;border-color:#87ffdb;height:clamp(96px,19dvh,156px)}
-.haunted img{object-position:50% 31%}
-.haunted b{color:#fff8d7;font-size:clamp(24px,6vw,34px)}
-.haunted:after{background:linear-gradient(transparent,#0f0322c4 63%,#140829)}
-#choose.mansion #roomName{font-size:17px;letter-spacing:-.4px}
-#hud.narrow #choose.mansion #roomName{font-size:15px}
+#roomList .featured{border-color:var(--hue)}
+#roomList .featured small{font-size:clamp(10px,2.6vw,14px)}
+#roomList .featured b{font-size:clamp(16px,4.7vw,25px)}
+@media(min-width:760px){#roomList{grid-template-columns:repeat(4,minmax(0,1fr))}#roomList .scene b{font-size:clamp(18px,2.45vw,23px)}}
+@media(max-width:366px){#suitGrid button{font-size:8px}#roomList .featured small{font-size:9px}}
+.mansion img{object-position:50% 31%}
+.featured b{color:#fff8d7;font-size:clamp(24px,6vw,34px)}
+.featured:after{background:linear-gradient(transparent,#0f0322c4 63%,#140829)}
+#choose.longName #roomName{font-size:17px;letter-spacing:-.4px}
+#hud.narrow #choose.longName #roomName{font-size:15px}
 </style></head>
 <body><main>
 <canvas id="room" aria-label="Tweak Bot physics workshop. Grab and throw Tweak Bot or any object. Choose a tool to launch it."></canvas>
 <div id="hud">
 <canvas id="logo" width="660" height="236" style="width:330px;height:118px" aria-label="Tweak Bot™ Workshop"></canvas>
-<button id="choose" aria-haspopup="dialog"><svg viewBox="0 0 36 36"><rect x="1" y="1" width="15" height="15" rx="4"/><rect x="20" y="1" width="15" height="15" rx="4"/><rect x="1" y="20" width="15" height="15" rx="4"/><rect x="20" y="20" width="15" height="15" rx="4"/></svg><span><small>ROOMS <strong id="tally">0/10</strong></small><span id="roomName">Workshop</span></span><i>&rsaquo;</i></button>
+<button id="choose" aria-haspopup="dialog"><svg viewBox="0 0 36 36"><rect x="1" y="1" width="15" height="15" rx="4"/><rect x="20" y="1" width="15" height="15" rx="4"/><rect x="1" y="20" width="15" height="15" rx="4"/><rect x="20" y="20" width="15" height="15" rx="4"/></svg><span><small>ROOMS <strong id="tally">0/12</strong></small><span id="roomName">Workshop</span></span><i>&rsaquo;</i></button>
 <button id="myBot" aria-label="My Bot and daily challenges" aria-haspopup="dialog">
 <svg viewBox="0 0 50 52" aria-hidden="true"><g stroke="#211343" stroke-width="3" stroke-linejoin="round"><path d="M25 15V6" stroke="#fff"/><circle cx="25" cy="6" r="5" fill="#ffcf4c"/><rect x="2" y="22" width="46" height="16" rx="5" fill="#64faff"/><rect x="7" y="13" width="36" height="33" rx="13" fill="#25dafe"/><rect x="11" y="18" width="28" height="19" rx="9" fill="#202250"/></g><path d="M19 25v5m12-5v5" stroke="white" stroke-width="5" stroke-linecap="round"/><path d="M21 40q4 4 8 0" fill="none" stroke="#22254d" stroke-width="2"/></svg>
 <span>My Bot<small id="botProgress">Daily 0/3</small></span></button>
@@ -316,6 +321,6 @@ button:focus-visible{outline:4px solid white;outline-offset:3px}
 </section></div></dialog>
 </main>
 <script src="vendor/planck.min.js"></script>
-<script src="studio.js?v=haunt1"></script><script src="art.js?v=rigs5"></script><script src="workshop.js?v=lava10"></script><script src="rooms.js?v=haunt1"></script>
-<script src="machines.js?v=haunt1"></script><script src="secrets.js?v=haunt1"></script><script src="ambient.js?v=haunt1"></script><script src="expansion.js?v=haunt1"></script><script src="reef-flood.js?v=haunt1"></script><script src="foundry-flood.js?v=haunt1"></script><script src="experiments.js?v=haunt1"></script><script src="suits.js?v=haunt1"></script><script src="bench.js?v=haunt1"></script><script src="mansion.js?v=haunt1"></script><script src="game.js?v=haunt1"></script>
+<script src="studio.js?v=rex1"></script><script src="art.js?v=rigs5"></script><script src="workshop.js?v=lava10"></script><script src="rooms.js?v=rex1"></script>
+<script src="machines.js?v=rex1"></script><script src="secrets.js?v=rex1"></script><script src="ambient.js?v=rex1"></script><script src="expansion.js?v=rex1"></script><script src="reef-flood.js?v=rex1"></script><script src="foundry-flood.js?v=rex1"></script><script src="experiments.js?v=rex1"></script><script src="suits.js?v=rex1"></script><script src="bench.js?v=rex1"></script><script src="mansion.js?v=rex1"></script><script src="jurassic.js?v=rex1"></script><script src="game.js?v=rex1"></script>
 </body></html>

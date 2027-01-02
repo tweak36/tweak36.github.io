@@ -6,7 +6,8 @@ const suits=[
  {name:'Nautilus',id:'dive',light:'#42ffe0',bright:'#a6ffff',mid:'#018995',low:'#01234c',metal:['#623213','#ed9427','#fff7a0','#f9b340','#c0651e','#59241d','#ffaa3a'],tag:'Deep-sea diver'},
  {name:'Neon',id:'cyber',light:'#fa69ff',bright:'#90ffff',mid:'#7132db',low:'#120e42',metal:['#1c1142','#db36fd','#ffcaff','#a242ff','#5d19bd','#23104b','#6e73fc'],tag:'Midnight racer'},
  {name:'Phantom',id:'ghost',light:'#87ffad',bright:'#e3ffdb',mid:'#26b68c',low:'#06374a',metal:['#07243a','#28b089','#ceffc2','#5cfdad','#1d9b8b','#12294c','#89ffaf'],tag:'Spectral engineer'},
- {name:'Skeleton',id:'bones',light:'#8bffdb',bright:'#fffbe3',mid:'#47416e',low:'#100e29',metal:['#201735','#756784','#fffde4','#ede3ca','#ae9bba','#312141','#7864aa'],tag:'Haunted Mansion'}
+ {name:'Skeleton',id:'bones',light:'#8bffdb',bright:'#fffbe3',mid:'#47416e',low:'#100e29',metal:['#201735','#756784','#fffde4','#ede3ca','#ae9bba','#312141','#7864aa'],tag:'Haunted Mansion'},
+ {name:'Dino',id:'dino',light:'#bdff43',bright:'#fff693',mid:'#42be42',low:'#03544a',metal:['#073637','#58c333','#ddff61','#7dd62f','#159c50','#064a46','#43dc6f'],tag:'Jurassic Disaster'}
 ];
 function armor(s){
  if(!s.id||s.id==='blue')return;
@@ -59,6 +60,7 @@ function armor(s){
  }
 }
 function costumeBody(s){
+ if(s.id==='dino')return dinoArmor(s);
  if(s.id==='bones')return ribcage(s);
  bodyShell(s);
  if(s.id==='blue')return;
@@ -109,7 +111,7 @@ function suitPart(look,k,side,pose,t,sway=0,open=false){
  const s=suits[look.suit],id='kit:'+s.id+':',clock=lessMotion?.matches?1:t;
  if(k==='head'){
   if(look.cap==='orb')antenna(clock,sway);
-  sprite(id+k,196,196,()=>{if(s.id==='bones')skull();else{faceShell(s);armor(s)}});
+  sprite(id+k,196,196,()=>{if(s.id==='dino')dinoHood(s);else if(s.id==='bones')skull();else{faceShell(s);armor(s)}});
   if(s.id==='ghost')oval(0,38,23,15,'#8ce9c2');
   if(s.id==='bones')skullFace(pose,clock,look.eyes,t);
   else eyeAndMouth(pose,clock,look.eyes,s,t);
