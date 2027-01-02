@@ -163,6 +163,7 @@ button:focus-visible{outline:4px solid white;outline-offset:3px}
 #myBot svg{width:43px}
 #botProgress{display:block;margin-top:3px;color:#fff29b;font:16px/1 Lilita}
 #myBot.complete #botProgress{color:#91ffb6}
+#myBot.plansReady::after{content:"+";position:absolute;right:-6px;top:-8px;background:linear-gradient(#fff69e,#ffc228);color:#482502;border:2px solid #130e30;border-radius:50%;width:22px;height:22px;box-shadow:0 2px #482075;font:22px/20px Lilita;text-shadow:none}
 .compact #myBot{left:auto;right:16px;top:121px;width:190px;font-size:27px}
 .compact #botProgress{font-size:19px}
 #hud.narrow #logo{transform:scale(.69) rotate(-4deg)}
@@ -347,6 +348,33 @@ button:focus-visible{outline:4px solid white;outline-offset:3px}
 #identity #suitTag{display:block;color:#ffdf88;font:clamp(16px,4vw,22px) Lilita}
 @media(max-height:710px) and (orientation:portrait){#stage{height:clamp(162px,30dvh,210px)}#kitTabs button{min-height:34px}#customize .kit button{padding:1px 0 4px;min-height:44px}#customize .kit canvas{height:28px}#identity #equip{margin-top:8px}#identity #lookInfo{font-size:10px}}
 @media(min-aspect-ratio:6/5){#kitTabs{margin-top:0}#lookPanel #kitCount{margin:5px 1px}#customize .kit{gap:4px}#customize .kit button{padding:0 0 3px;min-height:40px}#kitTabs button{font-size:clamp(11px,1.9vw,17px)}#customize .kit canvas{height:clamp(24px,6.7dvh,55px)}}
+</style><style>
+.fabBar,#fabHead,#fabButtons,#fabTabs{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.fabBar{margin:6px 0}
+.fabBar button,#fabTabs button,#fabButtons button,#fabSkip{font:clamp(14px,3.7vw,20px) Lilita;padding:5px 10px;min-height:38px;color:#0d2147;background:linear-gradient(#92fcff,#1edbfa);box-shadow:inset 0 2px #fff8,inset 0 -4px #1089be,0 3px #030d20;border-radius:12px}
+#rankFab{width:100%;margin-top:8px}
+#fabPanel{text-align:center;font:700 clamp(12px,3vw,16px)/1.25 Outfit;color:#d6efff}
+#fabHead{margin:4px 2px 9px}
+#fabHead strong,#fabTitle{font:clamp(23px,6.1vw,33px)/1.13 Lilita;color:white;text-shadow:0 3px #0007}
+#fabScrap{background:#081b34;border:2px solid #50668b;border-radius:22px;color:#ffe790;padding:6px 12px;font:clamp(15px,4.5vw,21px) Lilita}
+#fabView{border:3px solid #6b9dbb;overflow:hidden;border-radius:18px;box-shadow:0 3px #060c20;position:relative;margin:0 auto 8px;max-width:min(100%,53dvh);background:#051b39}
+#fabCanvas{width:100%;height:auto;display:block}
+#fabInfo{margin:3px auto 8px;color:#9af6ff}
+#fabButtons,#fabTabs{gap:7px;margin:8px 0}
+#fabButtons button,#fabTabs button{flex:1;min-height:44px}
+#fabButtons #fabGo{background:linear-gradient(#fff092,#ffa90a);box-shadow:inset 0 2px #ffffee,inset 0 -4px #db6104,0 3px #030916;color:#341c14;font-size:clamp(18px,4.4vw,23px);flex:1.7}
+#fabSkip{position:absolute;right:6px;bottom:7px}
+#fabTabs button{min-height:37px}
+#fabTabs button[aria-pressed=false]{color:#b2cbed;background:#142949;box-shadow:inset 0 1px #456589,0 2px #060e22}
+#fabGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:7px auto 10px}
+#fabGrid.botPlans{grid-template-columns:repeat(4,minmax(0,1fr))}
+#fabGrid button{position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;border-radius:12px;background:linear-gradient(#2a527e,#0d2346);border:2px solid #446690;box-shadow:inset 0 1px #fff4,0 2px #030c22;min-height:50px;font:clamp(11px,2.9vw,16px)/1 Lilita;padding:1px 0 5px}
+#fabGrid button[aria-pressed=true]{border-color:#ffda46;background:linear-gradient(#66398b,#271746);color:#fff5a5}
+#fabGrid canvas{height:clamp(32px,5.6dvh,64px);max-width:100%;object-fit:contain}
+#fabGrid.botPlans canvas{height:clamp(42px,7.1dvh,76px)}
+#fabGrid i{position:absolute;right:2px;top:1px;color:#65ffca;font:17px/1 Lilita;text-shadow:0 1px 3px #001224}
+#fabPanel small{display:block;margin-top:5px;color:#9ab9dc;font-size:.94em}
+@media(min-aspect-ratio:6/5){#fabPanel{display:grid;grid-template-columns:46% 1fr;gap:12px;align-items:center}#fabGrid canvas{height:clamp(32px,9dvh,62px)}#fabGrid.botPlans canvas{height:clamp(45px,12dvh,80px)}#fabHead strong,#fabTitle{font-size:22px}#fabScrap{font-size:15px}#fabPanel{font-size:12px}#fabGrid button{font-size:13px}#fabButtons button,#fabTabs button{font-size:16px;padding:4px}#fabButtons #fabGo{font-size:17px}}
 </style></head>
 <body><main>
 <canvas id="room" aria-label="Tweak Bot physics workshop. Grab and throw Tweak Bot or any object. Choose a tool to launch it."></canvas>
@@ -371,13 +399,21 @@ button:focus-visible{outline:4px solid white;outline-offset:3px}
 <div id="identity"><small>My workshop</small><strong id="suitName"></strong><span id="suitTag"></span><div><button id="equip">Equip &amp; play</button></div><span id="lookInfo" role="status"></span></div></div>
 <div id="customize"><div id="kitTabs" aria-label="Customization categories">
 <button id="trailPick">Effects</button><button id="suitPick">Suits</button><button id="eyesPick">Eyes</button><button id="capPick">Headgear</button></div>
-<h3 id="kitCount"></h3>
+<div class="fabBar"><h3 id="kitCount"></h3><button id="kitFab">Fabricator ›</button></div>
 <div class="kit" id="trailGrid"></div><div class="kit" id="suitGrid"></div>
 <div class="kit" id="eyesGrid"></div><div class="kit" id="capGrid"></div></div>
 </section>
+<section id="fabPanel" hidden>
+<div><div id="fabHead"><strong>Fabricator</strong><span id="fabScrap"></span></div>
+<div id="fabView"><canvas id="fabCanvas" width="1200" height="708" aria-label="Assembly bench"></canvas><button id="fabSkip" hidden>Skip ›</button></div>
+<div id="fabTitle"></div><div id="fabInfo" role="status"></div>
+<div id="fabButtons"><button id="fabGo"></button><button id="fabReplay">Replay</button></div></div>
+<div><div id="fabTabs"><button id="fabTrail"></button><button id="fabSuit"></button></div>
+<div id="fabGrid"></div><div id="fabHelp"></div><small>+1 Scrap per 10,000 points • +50 per new discovery</small></div>
+</section>
 <section id="rankPanel" hidden>
 <div id="rankHero"><div id="rankBadge"></div><div><h2>Lifetime Destruction Rank</h2><strong id="rankScore"></strong><div id="rankProgress"><i id="progressFill"></i></div><div id="rankNext"></div></div></div>
-<div id="runStats"></div><h3>Permanent rewards</h3><div id="rankList"></div><div id="rankSave"></div></section>
+<div id="runStats"></div><div class="fabBar"><button id="rankFab">Fabricator ›</button></div><h3>Permanent rewards</h3><div id="rankList"></div><div id="rankSave"></div></section>
 <section id="dailyPanel" hidden>
 <span id="dayText"></span><strong id="dailyTitle"></strong>
 <div id="tasks"></div>
@@ -392,6 +428,6 @@ button:focus-visible{outline:4px solid white;outline-offset:3px}
 </section></div></dialog>
 </main>
 <script src="vendor/planck.min.js"></script>
-<script src="studio.js?v=sun1"></script><script src="art.js?v=rigs5"></script><script src="workshop.js?v=lava10"></script><script src="rooms.js?v=sun1"></script>
-<script src="machines.js?v=sun1"></script><script src="secrets.js?v=sun1"></script><script src="ambient.js?v=sun1"></script><script src="expansion.js?v=sun1"></script><script src="reef-flood.js?v=sun1"></script><script src="foundry-flood.js?v=sun1"></script><script src="experiments.js?v=sun1"></script><script src="suits.js?v=sun1"></script><script src="bench.js?v=sun1"></script><script src="mansion.js?v=sun1"></script><script src="jurassic.js?v=sun1"></script><script src="collection.js?v=sun1"></script><script src="ephemeras.js?v=sun1"></script><script src="ranks.js?v=sun1"></script><script src="game.js?v=sun1"></script>
+<script src="studio.js?v=fab1"></script><script src="art.js?v=rigs5"></script><script src="workshop.js?v=lava10"></script><script src="rooms.js?v=fab1"></script>
+<script src="machines.js?v=fab1"></script><script src="secrets.js?v=fab1"></script><script src="ambient.js?v=fab1"></script><script src="expansion.js?v=fab1"></script><script src="reef-flood.js?v=fab1"></script><script src="foundry-flood.js?v=fab1"></script><script src="experiments.js?v=fab1"></script><script src="suits.js?v=fab1"></script><script src="bench.js?v=fab1"></script><script src="mansion.js?v=fab1"></script><script src="jurassic.js?v=fab1"></script><script src="collection.js?v=fab1"></script><script src="ephemeras.js?v=fab1"></script><script src="ranks.js?v=fab1"></script><script src="fabricator.js?v=fab1"></script><script src="game.js?v=fab1"></script>
 </body></html>

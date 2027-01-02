@@ -64,10 +64,10 @@ function updateProgress(){
 function showDiscovery(){
  if(!notices.length){noticeActive=false;return}
  noticeActive=true;
- const {e,first,count,daily,rank,number}=notices.shift(),el=$('message');
+ const {e,first,count,daily,rank,number,blueprint}=notices.shift(),el=$('message');
  clearTimeout(messageTimer);
  if(rank)rankNotice(el,rank,number);
- else el.innerHTML=badge(e,true)+'<span><small>'+(daily?'DAILY COMPLETE':first?(count===experiments.length?'ALL FOUND':'NEW DISCOVERY  '+count+'/'+experiments.length):'REPLAY')+'</small>'+(daily||e.name)+'</span>';
+ else el.innerHTML=badge(e,true)+'<span><small>'+(daily?'DAILY COMPLETE':first?(blueprint?'BOT BLUEPRINT +50 SCRAP':'NEW FIND +50 SCRAP'):'REPLAY')+'</small>'+(daily||e.name)+'</span>';
  el.classList.add('show','prize');
  if(e?.id==='herd')el.classList.add('aboveHerd');
  messageTimer=setTimeout(()=>{
@@ -76,9 +76,11 @@ function showDiscovery(){
 }
 function logEvent(id){
  const first=stamp(id);
+ if(first&&typeof fabLinks==='function')fabLinks();
  updateProgress();
  const e=experiments.find(x=>x.id===id);
- notices.push({e,first,count:stamps.size});
+ const blueprint=first&&!experiments.some(x=>x.room===e.room&&x.id!==id&&stamps.has(x.id));
+ notices.push({e,first,count:stamps.size,blueprint});
  if(typeof dailyEvent==='function')dailyEvent('find',id);
  if(!noticeActive)showDiscovery()
 }

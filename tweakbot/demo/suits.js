@@ -12,6 +12,7 @@ const suits=[
  {name:'Legend',id:'legend',light:'#ffcb4e',bright:'#fffaed',mid:'#fff2cf',low:'#926756',metal:['#521124','#ae1026','#ff5543','#ffe4a2','#fffef2','#e19736','#6c2317'],tag:'Suncrest • Legendary'}
 ];
 function armor(s){
+ if(s.fabric!==undefined)return fabricatedHelmet(s);
  if(!s.id||s.id==='blue')return;
  if(s.id==='gold')return trophyArmor(s);
  const lava=s.id==='lava',diver=s.id==='dive',cyber=s.id==='cyber';
@@ -66,6 +67,7 @@ function costumeBody(s){
  if(s.id==='dino')return dinoArmor(s);
  if(s.id==='bones')return ribcage(s);
  bodyShell(s);
+ if(s.fabric!==undefined)return fabricatedChest(s);
  if(s.id==='legend')return lionChest();
  if(s.id==='gold')return trophyChest(s);
  if(s.id==='blue')return;

@@ -87,7 +87,11 @@ function loadBench(){
   if(Object.hasOwn(caps,look.cap)&&!capLock(look.cap))equipped.cap=look.cap;
   if(typeof ranks!=='undefined'){
    const defaults={suit:0,cap:'orb',eyes:'classic',trail:'off'};
-   for(const r of ranks)if(r.at>lifetime&&wearsPrize(equipped,r))equipped[r.kind]=defaults[r.kind]
+   for(const r of ranks)if(r.at>lifetime&&wearsPrize(equipped,r))equipped[r.kind]=defaults[r.kind];
+   if(typeof fabLock==='function'){
+    if(fabLock({suit:equipped.suit}))equipped.suit=0;
+    if(fabLock({trail:equipped.trail}))equipped.trail='off'
+   }
   }
  }
 }
@@ -101,6 +105,7 @@ function selectKit(group){
  $('chooser').scrollTop=0
 }
 function initBench(){
+ fabLinks();
  for(const k of ['trail','suit','eyes','cap'])$(k+'Pick').onclick=()=>{selectKit(k);previewLook()};
  loadBench();
  const make=(group,id,label,draw)=>{
@@ -128,6 +133,7 @@ function initBench(){
  make('trail','off','Off',el=>iconKit(el,()=>{dot(0,0,24,null,'#aecde5',6);line(-17,-17,17,17,'#aecde5',6)}));
  for(const [key,label] of Object.entries(ephemeras))make('trail',key,label,el=>iconKit(el,()=>ephemeraIcon(key)));
  $('equip').onclick=()=>{
+  const plan=fabLock(sample);if(plan){openFab(plan.k,plan.id);return}
   if(lockedRank(sample)){benchTab('rank');return}
   if(capLock(sample.cap)){benchTab(caps[sample.cap][2]?'daily':'log');return}
   previewSuit=false;equipped={...sample};benchSave('look.v1',equipped);
@@ -145,7 +151,9 @@ function iconKit(el,draw){
  try{setup(el.getContext('2d'));c.translate(90,90);c.scale(1.9,1.9);draw()}finally{setup(old)}
 }
 function previewLook(){
- const s=suits[sample.suit],prize=lockedRank(sample),lock=prize?'Unlock at '+compactNumber(prize.at)+' lifetime points':capLock(sample.cap);
+ fabLinks();
+ const plan=fabLock(sample);
+ const s=suits[sample.suit],prize=lockedRank(sample),lock=plan?'Preview • Build in Fabricator':prize?'Unlock at '+compactNumber(prize.at)+' lifetime points':capLock(sample.cap);
  $('lookPanel').style.setProperty('--tint',s.light);
  $('suitName').textContent=s.name;
  const selection={suit:s.tag,trail:ephemeras[sample.trail]||'Off',eyes:eyesList[sample.eyes],cap:caps[sample.cap][0]};
@@ -153,13 +161,14 @@ function previewLook(){
  $('kitCount').textContent=({trail:'Ephemeras',suit:'Suits',eyes:'Eyes',cap:'Headgear'})[kitGroup]+'  •  '+($(kitGroup+'Grid').children.length-(kitGroup==='trail'?1:0));
  for(const group of ['suit','eyes','cap','trail'])for(const b of $(group+'Grid').children){
   const id=b.dataset.key,milestone=lockedRank({[group]:group==='suit'?Number(id):id});
-  const busy=!!milestone||group==='cap'&&!!capLock(id);
+  const pending=fabLock({[group]:group==='suit'?Number(id):id});
+  const busy=!!pending||!!milestone||group==='cap'&&!!capLock(id);
   b.setAttribute('aria-pressed',String(String(sample[group])===id));
   b.classList.toggle('locked',busy);
-  b.setAttribute('aria-label',b.textContent+(milestone?', locked until '+compactNumber(milestone.at)+' lifetime points':busy?', locked. '+capLock(id):''))
+  b.setAttribute('aria-label',b.textContent+(pending?', build in Fabricator':milestone?', locked until '+compactNumber(milestone.at)+' lifetime points':busy?', locked. '+capLock(id):''))
  }
  $('lookInfo').textContent=lock||(saveFailed?'Saved for this visit only':rewardPreview?'All rewards unlocked • Separate test save':'Free preview • Cosmetic only');
- $('equip').textContent=prize?'See Rank':lock?(caps[sample.cap][2]?'See Daily':'See Log'):Object.keys(sample).every(k=>sample[k]===equipped[k])?(rewardPreview?'Play':'Equipped  ✓'):'Equip & play';
+ $('equip').textContent=plan?'Fabricator ›':prize?'See Rank':lock?(caps[sample.cap][2]?'See Daily':'See Log'):Object.keys(sample).every(k=>sample[k]===equipped[k])?(rewardPreview?'Play':'Equipped  ✓'):'Equip & play';
  portraitBot($('model'),sample,performance.now()/1000)
 }
 function benchTab(tab){
@@ -171,6 +180,8 @@ function benchTab(tab){
  $('lookPanel').hidden=tab!=='look';
  $('dailyPanel').hidden=tab!=='daily';
  $('rankPanel').hidden=tab!=='rank';
+ $('fabPanel').hidden=tab!=='fab';
+ if(tab==='fab')showFab();
  if(tab==='rank')showRanks();
  for(const k of ['room','log','look','daily','rank'])$(k+'Tab').setAttribute('aria-pressed',String(k===tab));
  if(tab==='look'){sample={...activeLook()};selectKit(kitGroup);previewLook()}
@@ -206,6 +217,7 @@ function updateDate(){
  if(choosing&&benchPage==='daily')showDaily()
 }
 function benchFrame(ms){
+ if(benchPage==='fab')return fabFrame(ms);
 
  if(benchPage==='look'&&ms-lastPaint>40&&!lessMotion?.matches){
   lastPaint=ms;portraitBot($('model'),sample,ms/1000)

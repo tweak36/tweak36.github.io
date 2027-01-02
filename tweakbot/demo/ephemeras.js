@@ -1,5 +1,5 @@
 'use strict';
-// A single reward unlocks the entire collection. Keep the original trail slot
+// Keep the original trail slot for individually fabricated effects
 // so older loadouts remain compatible, translating its retired value on read.
 const ephemeras={orbit:'Orbit',volt:'Volt',bloom:'Bloom',frost:'Frost',wisps:'Wisps',...newAuras};
 function ephemeraIcon(kind){

@@ -5,10 +5,10 @@ const ranks=[
  {at:2000000,title:'Bronze Antenna',kind:'cap',key:'bronze',color:'#ffad72'},
  {at:5000000,title:'Electric Eyes',kind:'eyes',key:'electric',color:'#60faff'},
  {at:10000000,title:'Golden Armor',kind:'suit',key:7,color:'#ffda55'},
- {at:20000000,title:'Ephemera Collection',kind:'trail',key:'orbit',color:'#e5a1ff'},
+ ...[.25,.75,1.5,3,4,6,8,12,16,20,25,30,40,48,55].map((n,i)=>({at:n*1e6,title:'Ephemera choice '+(i+1),kind:'plan',key:i,color:'#80edff'})),
  {at:35000000,title:'Fossil Crown',kind:'cap',key:'fossil',color:'#aaff91'},
  {at:60000000,title:'Legendary Tweak Bot',kind:'suit',key:8,color:'#e6a5ff'}
-];
+].sort((a,b)=>a.at-b.at);
 const rankKey='destruction.v1';
 let lifetime=0,banked=0,rankTimer=null,rankLoaded=false;
 const rankIndex=()=>ranks.filter(r=>lifetime>=r.at).length;
@@ -51,13 +51,14 @@ function earnRank(n){
  const after=rankIndex();
  if(after>before){
   flushRank();
+  if(typeof fabLinks==='function')fabLinks();
   for(let i=before;i<after;i++)notices.push({rank:ranks[i],number:i+1});
   if(!noticeActive)showDiscovery()
  }else if(!rankTimer)rankTimer=setTimeout(flushRank,1200);
  paintRank()
 }
 function initRank(){
- loadRank();paintRank();
+ loadRank();loadFabricator();paintRank();
  if(rewardPreview){
   document.title='Rewards test • Tweak Bot';
   document.body.classList.add('rewardPreview');
@@ -66,17 +67,26 @@ function initRank(){
  window.addEventListener('pagehide',flushRank);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)flushRank()});
  window.addEventListener('storage',event=>{
+  if(event.key===prefix+fabKey||event.key?.startsWith(prefix+'experiments.v1.')){
+   fabSync();if(choosing&&benchPage==='fab')showFab();
+   fabLinks();
+   if(choosing&&benchPage==='look')previewLook();
+   if(choosing&&benchPage==='rank')showRanks();
+   return
+  }
   if(event.key!==prefix+rankKey)return;
   const saved=readRank();
   if(saved<=banked)return;
   lifetime=Math.min(Number.MAX_SAFE_INTEGER,saved+(lifetime-banked));banked=saved;
+  fabLinks();
   paintRank();
   if(choosing&&benchPage==='rank')showRanks();
+  if(choosing&&benchPage==='fab')showFab();
   if(choosing&&benchPage==='look')previewLook()
  })
 }
 function wearsPrize(look,r){
- return r.kind==='trail'?Object.hasOwn(ephemeras,look.trail):look[r.kind]===r.key
+ return r.kind!=='plan'&&look[r.kind]===r.key
 }
 function lockedRank(look){
  return ranks.find(r=>lifetime<r.at&&wearsPrize(look,r))
@@ -85,7 +95,12 @@ function prizeIcon(el,r){
  if(r.kind==='suit')return portraitBot(el,{suit:r.key,cap:'orb',eyes:'classic'},1,true);
  iconKit(el,()=>{
   if(r.kind==='eyes')for(const side of [-1,1])customPupil('electric',side*20,0,0);
-  else if(r.kind==='trail')ephemeraIcon('orbit');
+  else if(r.kind==='plan'){
+   rect(-28,-35,56,70,6,'#09559a','#89ffff',3);
+   for(let n=-20;n<=20;n+=10){line(n,-32,n,32,'#86eaff55',1);line(-25,n,25,n,'#86eaff55',1)}
+   at(0,0,-.45,()=>{oval(0,0,21,10,null,'#fff',3);dot(18,5,5,'#ffce42')});
+   star(0,-1,9,'#7effff')
+  }
   else at(0,92,0,()=>topper(r.key,0),.94)
  })
 }
@@ -99,10 +114,11 @@ function showRanks(){
  const i=rankIndex(),next=ranks[i],num=n=>n.toLocaleString('en-US');
  $('rankScore').textContent=num(lifetime);
  $('rankBadge').textContent=i;
- $('rankNext').textContent=next?num(next.at-lifetime)+' to '+next.title:'All six rewards unlocked!';
+ $('rankNext').textContent=next?num(next.at-lifetime)+' to '+next.title:'All 20 ranks reached!';
  $('progressFill').style.width=rankPercent()+'%';
  $('runStats').textContent='This run '+num(score)+'   •   Best '+num(best);
  $('rankSave').textContent=rewardPreview?'Test mode • Separate score and outfit. Your regular save is untouched.':saveFailed?'Storage unavailable. Progress may only last this visit.':'Saved in this browser on this device. Points are never spent.';
+ fabLinks();
  const list=$('rankList');list.replaceChildren();
  ranks.forEach((r,j)=>{
   const b=document.createElement('button'),open=j<i,on=open&&wearsPrize(equipped,r);
@@ -112,6 +128,11 @@ function showRanks(){
   b.onclick=()=>{
    benchTab('look');selectKit(r.kind);if(!wearsPrize(sample,r))sample[r.kind]=r.key;previewLook()
   };
+  if(r.kind==='plan'){
+   const claimed=rewardPreview||fabSave.legacy||r.key<fabSave.effects.length;
+   b.querySelector('em').textContent=claimed?'Collected ✓':open?'Choose effect ›':'Preview choices ›';
+   b.onclick=()=>openFab('trail')
+  }
   list.appendChild(b);prizeIcon(b.firstElementChild,r)
  })
 }

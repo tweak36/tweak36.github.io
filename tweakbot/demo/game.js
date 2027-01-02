@@ -826,7 +826,8 @@ Promise.all([loadImage(brand,'assets/tweakfails-wordmark-160h-tm.png'),loadWorks
  const initial=slug?zones.findIndex(z=>z.slug===slug):-1;
  if(initial>0){
   $('choose').click();chooseScene(initial,true)
- }else if(new URLSearchParams(location.search).get('rank')==='1')$('score').click();
+ }else if(new URLSearchParams(location.search).get('fab')==='1'){$('score').click();openFab()}
+ else if(new URLSearchParams(location.search).get('rank')==='1')$('score').click();
  else if(rewardPreview){$('myBot').click();$('equip').focus({preventScroll:true})}
  $('load').remove();requestAnimationFrame(frame)
 }).catch(err=>{$('load').textContent='Workshop could not load. Please reload.';console.error(err)});
