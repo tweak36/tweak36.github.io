@@ -46,6 +46,7 @@ function paintRank(){
 }
 function earnRank(n){
  if(!rankLoaded||!Number.isSafeInteger(n)||n<=0)return;
+ const previous=lifetime;
  const before=rankIndex();
  lifetime=Math.min(Number.MAX_SAFE_INTEGER,lifetime+n);
  const after=rankIndex();
@@ -54,13 +55,16 @@ function earnRank(n){
   if(typeof fabLinks==='function')fabLinks();
   for(let i=before;i<after;i++)notices.push({rank:ranks[i],number:i+1});
   if(!noticeActive)showDiscovery()
- }else if(!rankTimer)rankTimer=setTimeout(flushRank,1200);
+ }else{
+  if(!rankTimer)rankTimer=setTimeout(flushRank,1200);
+  if(typeof fabLinks==='function'&&Math.floor(previous/pointsPerScrap)!==Math.floor(lifetime/pointsPerScrap))fabLinks()
+ }
  paintRank()
 }
 function initRank(){
  loadRank();loadFabricator();paintRank();
- if(rewardPreview){
-  document.title='Rewards test • Tweak Bot';
+ if(rewardPreview||scrapPreview){
+  document.title=(rewardPreview?'Rewards':'Scrap')+' test • Tweak Bot';
   document.body.classList.add('rewardPreview');
   $('identity').querySelector('small').textContent='Test mode';
  }
@@ -117,7 +121,7 @@ function showRanks(){
  $('rankNext').textContent=next?num(next.at-lifetime)+' to '+next.title:'All 20 ranks reached!';
  $('progressFill').style.width=rankPercent()+'%';
  $('runStats').textContent='This run '+num(score)+'   •   Best '+num(best);
- $('rankSave').textContent=rewardPreview?'Test mode • Separate score and outfit. Your regular save is untouched.':saveFailed?'Storage unavailable. Progress may only last this visit.':'Saved in this browser on this device. Points are never spent.';
+ $('rankSave').textContent=rewardPreview||scrapPreview?'Test mode • Separate score and outfit. Your regular save is untouched.':saveFailed?'Storage unavailable. Progress may only last this visit.':'Saved in this browser on this device. Points are never spent.';
  fabLinks();
  const list=$('rankList');list.replaceChildren();
  ranks.forEach((r,j)=>{

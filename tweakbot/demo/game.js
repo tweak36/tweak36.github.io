@@ -7,7 +7,8 @@ let W,H,S,F,compact,world,ground,parts,props,joints,head,chest,anchor,ball,bot,h
 let time=0,slow=false,sound=true,audio,score=0,best=0,combo=0,chain=0,drag=null,cursor={x:0,y:0},effects=[],shake=0,flash=0,started=false,messageTimer,hitLock=0,beacon=0;
 // Choose the save namespace before reading any preferences, records or progress.
 const rewardPreview=/(?:^\?|&)sandbox=rewards(?:&|$)/.test(location.search);
-const prefix=rewardPreview?'tb.preview.rewards.':/(?:^\?|&)test(?:[=&]|$)/.test(location.search)?'tb.test.':'tb.v1.';
+const scrapPreview=/(?:^\?|&)sandbox=scrap(?:&|$)/.test(location.search);
+const prefix=rewardPreview?'tb.preview.rewards.':scrapPreview?'tb.preview.scrap.':/(?:^\?|&)test(?:[=&]|$)/.test(location.search)?'tb.test.':'tb.v1.';
 let press,coil,arc=0,activeUntil=0,lastLaunch=0;
 try{best=Number(localStorage.getItem(prefix+'record'))||0;sound=localStorage.getItem(prefix+'sound')!=='off'}catch{}
 function remember(k,val){try{localStorage.setItem(prefix+k,val)}catch{}}

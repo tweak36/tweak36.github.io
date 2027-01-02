@@ -15,30 +15,44 @@ fabBots.forEach(([name,light,bright,mid,low,trim],room)=>{
  suits.push({name,id:'fab'+room,fabric:room,light,bright,mid,low,trim,metal:[low,mid,light,bright,light,mid,low],tag:'Fabricator series'})
 });
 const fabEffects=Object.keys(ephemeras),fabPlans=ranks.filter(r=>r.kind==='plan');
-const fabKey='fabricator.v1',fabCost={trail:20,suit:40};
+const fabKey='fabricator.v1',pointsPerScrap=100000,discoveryScrap=50;
+const fabCost={trail:180,suit:360};
+function buildCost(k){
+ // Teach the bench with a free rank reward and a bot funded by one discovery.
+ if(k==='trail'&&!fabSave.effects.length)return 0;
+ if(k==='suit'&&!fabSave.bots.length)return discoveryScrap;
+ return fabCost[k]
+}
 let fabSave, fabItem, fabStart=null, fabPaint=-100, fabWeld=0;
 function readFabricator(){
  const data=benchRead(fabKey);
  if(!data)return null;
- return {legacy:data.legacy===true,effects:fabEffects.filter(k=>data.effects?.includes?.(k)),bots:fabBots.map((_,i)=>i).filter(i=>data.bots?.includes?.(i))}
+ return {legacy:data.legacy===true,effects:fabEffects.filter(k=>data.effects?.includes?.(k)),bots:fabBots.map((_,i)=>i).filter(i=>data.bots?.includes?.(i)),
+  carry:data.carry,spent:data.spent}
 }
 function loadFabricator(){
  fabSave=readFabricator();
  if(!fabSave){
   // One-time migration. A new player crossing 20M later only gets that rank's plan.
-  fabSave={legacy:!rewardPreview&&lifetime>=20000000,effects:[],bots:[]};
+  fabSave={legacy:!rewardPreview&&lifetime>=20000000,effects:[],bots:[],carry:0,spent:0};
+  benchSave(fabKey,fabSave)
+ }else if(!Number.isSafeInteger(fabSave.spent)){
+  // Preserve the old wallet once. Never charge new prices for old builds.
+  fabSave.carry=Math.floor(lifetime/10000)-Math.floor(lifetime/pointsPerScrap);
+  fabSave.spent=20*fabSave.effects.length+40*fabSave.bots.length;
   benchSave(fabKey,fabSave)
  }
 }
 function fabSync(){
  if(saveFailed)return;
  fabSave=readFabricator()||fabSave;
+ if(!Number.isSafeInteger(fabSave.spent))loadFabricator();
  loadStamps()
 }
 function roomPlan(room){return experiments.some(e=>e.room===room&&stamps.has(e.id))}
 function fabWallet(){
- const earned=Math.floor(lifetime/10000)+50*stamps.size;
- const scrap=earned-fabCost.trail*fabSave.effects.length-fabCost.suit*fabSave.bots.length;
+ const earned=Math.floor(lifetime/pointsPerScrap)+discoveryScrap*stamps.size+fabSave.carry;
+ const scrap=earned-fabSave.spent;
  const picks=fabSave.legacy?0:fabPlans.filter(r=>lifetime>=r.at).length-fabSave.effects.length;
  return {scrap:Math.max(0,scrap),picks:Math.max(0,picks)}
 }
@@ -49,38 +63,47 @@ function fabLock(look){
  if(look.suit>=fabBase&&!fabOwned('suit',look.suit))return {k:'suit',id:look.suit};
  if(fabEffects.includes(look.trail)&&!fabOwned('trail',look.trail))return {k:'trail',id:look.trail}
 }
-function canBuild(k,id){
- if(fabOwned(k,id))return false;
- const {scrap,picks}=fabWallet();
- return scrap>=fabCost[k]&&(k==='trail'?fabEffects.includes(id)&&picks>0:suits[id]?.fabric!==undefined&&roomPlan(id-fabBase))
+function hasPlan(k,id){
+ if(k==='trail')return fabEffects.includes(id)&&fabWallet().picks>0;
+ return k==='suit'&&Number.isInteger(id)&&suits[id]?.fabric!==undefined&&roomPlan(id-fabBase)
 }
-function buildItem(k,id){
+function canBuild(k,id){
+ return !fabOwned(k,id)&&hasPlan(k,id)&&fabWallet().scrap>=buildCost(k)
+}
+function buildItem(k,id,quoted=buildCost(k)){
  flushRank();fabSync();
- if(!canBuild(k,id))return false;
+ if(quoted!==buildCost(k)||!canBuild(k,id))return false;
+ fabSave.spent+=buildCost(k);
  if(k==='trail')fabSave.effects.push(id);
  else fabSave.bots.push(id-fabBase);
  benchSave(fabKey,fabSave);
  return true
 }
 function fabReady(){
- return rewardPreview?0:fabWallet().picks+fabBots.filter((_,i)=>canBuild('suit',fabBase+i)).length
+ if(rewardPreview)return false;
+ const {scrap,picks}=fabWallet();
+ return (picks>0&&scrap>=buildCost('trail'))||
+  (scrap>=buildCost('suit')&&fabBots.some((_,i)=>!fabSave.bots.includes(i)&&roomPlan(i)))
 }
 function fabLinks(){
- const count=fabReady();
- $('myBot').classList.toggle('plansReady',count>0);
+ const available=fabReady();
+ $('myBot').classList.toggle('plansReady',available);
  for(const key of ['rankFab','kitFab']){
-  $(key).textContent='Fabricator'+(rewardPreview?' • Test':count?' • '+count+' ready':'')+'  ›';
+  $(key).textContent='Fabricator'+(rewardPreview?' • Test':available?' • Ready':'')+'  ›';
   $(key).onclick=()=>openFab()
  }
 }
 function fabList(k){return k==='trail'?fabEffects:fabBots.map((_,i)=>fabBase+i)}
 function fabChoose(k){
  const ids=fabList(k);
- return ids.find(id=>canBuild(k,id))??ids.find(id=>!fabOwned(k,id))??ids[0]
+ return ids.find(id=>!fabOwned(k,id)&&hasPlan(k,id))??ids.find(id=>!fabOwned(k,id))??ids[0]
 }
 function openFab(k,id){
  flushRank();fabSync();
- if(!k)k=fabBots.some((_,i)=>canBuild('suit',fabBase+i))?'suit':'trail';
+ if(!k){
+  const bot=fabChoose('suit');
+  k=canBuild('suit',bot)||(!fabWallet().picks&&!fabOwned('suit',bot)&&hasPlan('suit',bot))?'suit':'trail'
+ }
  fabItem={k,id:id??fabChoose(k)};
  benchTab('fab')
 }
@@ -101,6 +124,7 @@ function showFab(){
  const {k,id}=fabItem,trail=k==='trail',owned=fabOwned(k,id),ready=canBuild(k,id);
  const {scrap,picks}=fabWallet(),next=fabPlans.find(r=>r.at>lifetime);
  const title=trail?ephemeras[id]:suits[id].name,room=id-fabBase;
+ const cost=buildCost(k),saving=!owned&&!ready&&hasPlan(k,id);
  const tip=trail?'Next choice at '+compactNumber(next?.at||fabPlans.at(-1).at)+' lifetime points':'Find a secret in '+zones[room].name;
  $('fabScrap').textContent=rewardPreview?'TEST • ∞ Scrap':scrap.toLocaleString('en-US')+' Scrap';
  $('fabTitle').textContent=title;
@@ -115,8 +139,9 @@ function showFab(){
  $('fabReplay').hidden=!owned;
  $('fabReplay').onclick=()=>fabRun();
  const act=$('fabGo');
- act.textContent=owned?'Equip & play':ready?'Build • '+fabCost[k]+' Scrap':trail?'View ranks':'Find a clue';
- act.onclick=owned?fabEquip:ready?fabBuild:()=>{if(trail)benchTab('rank');else{
+ if(saving)$('fabInfo').textContent='Blueprint ready • '+(cost-scrap)+' more Scrap needed';
+ act.textContent=owned?'Equip & play':ready?(cost?'Build • '+cost+' Scrap':'Build first effect free'):saving?'Play to earn Scrap':trail?'View ranks':'Find a clue';
+ act.onclick=owned?fabEquip:ready?()=>fabBuild(cost):saving?closePicker:()=>{if(trail)benchTab('rank');else{
   benchTab('log');
   const i=experiments.findIndex(e=>e.room===room);
   $('badges').children[i]?.click()
@@ -125,24 +150,26 @@ function showFab(){
  for(const n of fabList(k)){
   const label=trail?ephemeras[n]:suits[n].name,has=fabOwned(k,n),ok=canBuild(k,n);
   const b=document.createElement('button');
-  b.innerHTML='<canvas width="180" height="180" aria-hidden="true"></canvas><span>'+label+'</span><i>'+(has?'✓':ok?'+':'')+'</i>';
+  const waiting=!has&&!ok&&hasPlan(k,n);
+  b.innerHTML='<canvas width="180" height="180" aria-hidden="true"></canvas><span>'+label+'</span><i>'+(has?'✓':ok?'+':waiting?'◇':'')+'</i>';
   b.setAttribute('aria-pressed',String(n===id));
-  b.setAttribute('aria-label',label+(has?', owned':ok?', ready to build':', blueprint needed'));
+  b.setAttribute('aria-label',label+(has?', owned':ok?', ready to build':waiting?', more Scrap needed':', blueprint needed'));
   if(trail)iconKit(b.firstChild,()=>ephemeraIcon(n));
   else portraitBot(b.firstChild,{suit:n,eyes:'classic',cap:'orb'},1,true);
   b.onclick=()=>fabSelect(k,n);
   grid.appendChild(b)
  }
  grid.classList.toggle('botPlans',!trail);
- $('fabHelp').textContent=trail?'Each Ephemera rank lets you build one effect of your choice.':'Your first discovery in each room unlocks its bot blueprint.';
+ $('fabHelp').textContent=trail?'One choice per Ephemera rank. First free, then '+fabCost.trail+' Scrap each.':'Find a secret in each room. First bot '+discoveryScrap+' Scrap, then '+fabCost.suit+' each.';
+ $('fabRate').textContent='1 Scrap per '+pointsPerScrap.toLocaleString('en-US')+' points • +'+discoveryScrap+' per new discovery';
  paintFab(performance.now())
 }
-async function fabBuild(){
+async function fabBuild(quoted){
  wake();
  const current=fabItem;
  const commit=()=>{
   if(benchPage!=='fab'||current!==fabItem||fabStart!==null)return;
-  if(buildItem(current.k,current.id))fabRun();
+  if(buildItem(current.k,current.id,quoted))fabRun();
   else showFab()
  };
  // Serialize simultaneous purchases by tabs sharing this browser save.
