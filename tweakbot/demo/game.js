@@ -631,9 +631,13 @@ function drawChain(){
   metal(-10,len-13,20,30,steel,4)
  })
 }
+function botEnergy(){
+ return lessMotion?.matches?0:clamp(Math.max(bot.shock*1.4,chest.getLinearVelocity().length()/22),0,1)
+}
 function drawRobot(){
  const look=activeLook();
  drawEphemera(look,time);
+ if(suits[look.suit].id==='legend'){const p=pos(chest);at(p.x,p.y,chest.getAngle(),()=>lionCloak(lessMotion?.matches?0:time,botEnergy()))}
  for(let e of joints)if(e.j){
   let x=e.j.getAnchorA();at(x.x*P,x.y*P,0,()=>sprite('joint',36,36,()=>joint(11)))
  }

@@ -1,6 +1,6 @@
 'use strict';
-const eyesList={classic:'Classic',heart:'Heart',pixel:'Pixel',star:'Star',electric:'Electric'};
-const caps={orb:['Beacon'],star:['Star',1],halo:['Halo',0,1],prop:['Propeller',0,3],crown:['Crown',8],bronze:['Bronze'],fossil:['Fossil']};
+const eyesList={classic:'Classic',heart:'Heart',pixel:'Pixel',star:'Star',electric:'Electric',moon:'Moon',lens:'Lens'};
+const caps={orb:['Beacon'],star:['Star',1],halo:['Halo',0,1],prop:['Propeller',0,3],crown:['Crown',8],bronze:['Bronze'],fossil:['Fossil'],sprout:['Sprout'],viking:['Viking'],tophat:['Dapper']};
 // Preview the room suit without changing a saved outfit.
 let previewSuit=false;
 function activeLook(){return previewSuit?{...equipped,suit:suits.findIndex(s=>s.id===previewSuit)}:equipped}
@@ -77,7 +77,7 @@ function loadBench(){
  rollDay();refreshCounter();
  const look=benchRead('look.v1');
  if(!look&&typeof rewardPreview!=='undefined'&&rewardPreview){
-  equipped={suit:8,cap:'fossil',eyes:'electric',trail:'orbit'}
+  equipped={suit:8,cap:'fossil',eyes:'electric',trail:'solar'}
  }
  if(look){
   if(look.trail==='fire')equipped.trail='orbit';
@@ -91,7 +91,17 @@ function loadBench(){
   }
  }
 }
+let kitGroup='trail';
+function selectKit(group){
+ kitGroup=group;
+ for(const k of ['trail','suit','eyes','cap']){
+  $(k+'Grid').hidden=k!==group;
+  $(k+'Pick').setAttribute('aria-pressed',String(k===group))
+ }
+ $('chooser').scrollTop=0
+}
 function initBench(){
+ for(const k of ['trail','suit','eyes','cap'])$(k+'Pick').onclick=()=>{selectKit(k);previewLook()};
  loadBench();
  const make=(group,id,label,draw)=>{
   const button=document.createElement('button');
@@ -125,7 +135,7 @@ function initBench(){
   msg(saveFailed?'Equipped for this visit':suits[equipped.suit].name+' equipped!')
  };
  $('reward').onclick=()=>{
-  benchTab('look');sample.cap=dayBook.wins.length>=3?'prop':'halo';previewLook()
+  benchTab('look');selectKit('cap');sample.cap=dayBook.wins.length>=3?'prop':'halo';previewLook()
  };
  // Background tabs may miss midnight, so check again on resume and on every action.
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateDate()})
@@ -138,7 +148,9 @@ function previewLook(){
  const s=suits[sample.suit],prize=lockedRank(sample),lock=prize?'Unlock at '+compactNumber(prize.at)+' lifetime points':capLock(sample.cap);
  $('lookPanel').style.setProperty('--tint',s.light);
  $('suitName').textContent=s.name;
- $('suitTag').textContent=s.tag;
+ const selection={suit:s.tag,trail:ephemeras[sample.trail]||'Off',eyes:eyesList[sample.eyes],cap:caps[sample.cap][0]};
+ $('suitTag').textContent=selection[kitGroup];
+ $('kitCount').textContent=({trail:'Ephemeras',suit:'Suits',eyes:'Eyes',cap:'Headgear'})[kitGroup]+'  •  '+($(kitGroup+'Grid').children.length-(kitGroup==='trail'?1:0));
  for(const group of ['suit','eyes','cap','trail'])for(const b of $(group+'Grid').children){
   const id=b.dataset.key,milestone=lockedRank({[group]:group==='suit'?Number(id):id});
   const busy=!!milestone||group==='cap'&&!!capLock(id);
@@ -161,7 +173,7 @@ function benchTab(tab){
  $('rankPanel').hidden=tab!=='rank';
  if(tab==='rank')showRanks();
  for(const k of ['room','log','look','daily','rank'])$(k+'Tab').setAttribute('aria-pressed',String(k===tab));
- if(tab==='look'){sample={...activeLook()};previewLook()}
+ if(tab==='look'){sample={...activeLook()};selectKit(kitGroup);previewLook()}
  if(tab==='daily')showDaily();
  $('chooser').scrollTop=0
 }

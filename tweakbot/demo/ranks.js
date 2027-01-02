@@ -110,7 +110,7 @@ function showRanks(){
   b.style.setProperty('--accent',r.color);
   b.innerHTML='<canvas width="180" height="180" aria-hidden="true"></canvas><span><small>RANK '+(j+1)+' · '+compactNumber(r.at)+'</small><b>'+r.title+'</b><em>'+(open?(on?'Equipped ✓':'Unlocked · Try on'):'Preview ›')+'</em></span>';
   b.onclick=()=>{
-   benchTab('look');if(!wearsPrize(sample,r))sample[r.kind]=r.key;previewLook()
+   benchTab('look');selectKit(r.kind);if(!wearsPrize(sample,r))sample[r.kind]=r.key;previewLook()
   };
   list.appendChild(b);prizeIcon(b.firstElementChild,r)
  })
@@ -138,29 +138,23 @@ function fossilTop(){
  path('M-3 -79V-85M3 -79V-85',null,ink,2)
 }
 function trophyArmor(s){
- const myth=s.id==='legend',gold=suits[7].metal;
+ const gold=suits[7].metal;
  for(let d of [-1,1])at(0,0,0,()=>{
-  if(myth){
-   path('M44 -46L93 -82 83 -36 97 -46 80 -8 71 -3Z',vgrad(-77,75,gold),ink,3);
-   path('M55 -44L86 -68 65 -26Z','#a9fff8',ink,2)
-  }
-  path('M48 -36L71 -53 81 4 62 38 46 46 61 11Z',vgrad(-49,91,myth?s.metal:gold),ink,3);
-  path('M70 -26L75 5 64 20',null,myth?'#56ffff':'#fff6c1',4);
-  path('M57 35L33 57 24 47 43 38Z',myth?'#80ffff':'#fff3a4',ink,2)
+  path('M48 -36L71 -53 81 4 62 38 46 46 61 11Z',vgrad(-49,91,gold),ink,3);
+  path('M70 -26L75 5 64 20',null,'#fff6c1',4);
+  path('M57 35L33 57 24 47 43 38Z','#fff3a4',ink,2)
  },d,1);
  path('M-67 -42Q-50 -73 0 -81Q50 -73 67 -42L41 -48 0 -30 -41 -48Z',vgrad(-82,50,gold),ink,3);
- path('M-29 -64L0 -89 29 -64 0 -32Z',vgrad(-90,57,myth?s.metal:dark),ink,3);
- path('M0 -80L14 -62 0 -43 -14 -62Z',vgrad(-81,40,myth?['#eafffd','#05ffff','#3037ed']:['#fffad0','#ff7600','#bc1116']),ink,2);
+ path('M-29 -64L0 -89 29 -64 0 -32Z',vgrad(-90,57,dark),ink,3);
+ path('M0 -80L14 -62 0 -43 -14 -62Z',vgrad(-81,40,['#fffad0','#ff7600','#bc1116']),ink,2);
  path('M0 -79L-13 -62H0Z','#ffffffad');
- if(myth)path('M-60 -38Q-38 -51 0 -28Q38 -51 60 -38',null,'#b4ffff',3)
 }
 function trophyChest(s){
- const myth=s.id==='legend';
  for(let d of [-1,1])at(0,0,0,()=>{
   path('M14 -16L44 -34 45 -13 22 12Z',vgrad(-36,47,suits[7].metal),ink,2);
-  path('M36 8L30 27 17 34 26 16Z',myth?'#00ffff':'#8b3b0c',ink,2)
+  path('M36 8L30 27 17 34 26 16Z','#8b3b0c',ink,2)
  },d,1);
  dot(0,4,20,rad(-4,1,23,'#462479',ink),s.bright,2);
- star(0,4,17,myth?'#60ffff':'#ffdf41');
+ star(0,4,17,'#ffdf41');
  dot(0,4,4,'white')
 }

@@ -9,11 +9,11 @@ const suits=[
  {name:'Skeleton',id:'bones',light:'#8bffdb',bright:'#fffbe3',mid:'#47416e',low:'#100e29',metal:['#201735','#756784','#fffde4','#ede3ca','#ae9bba','#312141','#7864aa'],tag:'Haunted Mansion'},
  {name:'Dino',id:'dino',light:'#bdff43',bright:'#fff693',mid:'#42be42',low:'#03544a',metal:['#073637','#58c333','#ddff61','#7dd62f','#159c50','#064a46','#43dc6f'],tag:'Jurassic Disaster'},
  {name:'Gold',id:'gold',light:'#ffe64f',bright:'#fffac4',mid:'#ffbb15',low:'#97400c',metal:['#682305','#ee8d05','#ffed6a','#fffed0','#ffb612','#bf4e03','#681c08'],tag:'Golden Armor'},
- {name:'Legend',id:'legend',light:'#ed9aff',bright:'#d2ffff',mid:'#833fea',low:'#1b0a49',metal:['#110934','#431681','#9444ff','#f1c7ff','#6744e3','#191255','#50e8ff'],tag:'Legendary Tweak Bot'}
+ {name:'Legend',id:'legend',light:'#ffcb4e',bright:'#fffaed',mid:'#fff2cf',low:'#926756',metal:['#521124','#ae1026','#ff5543','#ffe4a2','#fffef2','#e19736','#6c2317'],tag:'Suncrest • Legendary'}
 ];
 function armor(s){
  if(!s.id||s.id==='blue')return;
- if(s.id==='gold'||s.id==='legend')return trophyArmor(s);
+ if(s.id==='gold')return trophyArmor(s);
  const lava=s.id==='lava',diver=s.id==='dive',cyber=s.id==='cyber';
  const iron=['#0a1024','#637390','#31374c','#181327','#080a20'],gold=suits[2].metal;
  const plate=vgrad(-74,60,iron);
@@ -66,7 +66,8 @@ function costumeBody(s){
  if(s.id==='dino')return dinoArmor(s);
  if(s.id==='bones')return ribcage(s);
  bodyShell(s);
- if(s.id==='gold'||s.id==='legend')return trophyChest(s);
+ if(s.id==='legend')return lionChest();
+ if(s.id==='gold')return trophyChest(s);
  if(s.id==='blue')return;
  for(const side of [-1,1])at(0,0,0,()=>{
   path('M19 -18L44 -30 37 2 25 10Z',vgrad(-25,35,s.id==='dive'?s.metal:dark),ink,1.5);
@@ -80,7 +81,8 @@ function costumeBody(s){
 function customPupil(kind,x,y,t){
  if(kind==='classic')return false;
  at(x,y,0,()=>{
-  if(kind==='electric'){
+  if(kind==='lens'||kind==='moon')extraEye(kind,t);
+  else if(kind==='electric'){
    dot(0,0,18,rad(0,0,18,'#4180ff','#062a75','#030d27'),ink,1.5);
    path('M2 -16L-11 2H-2L-6 16 10 -4H3L8 -16Z','#dcffff','#20eaff',2);
    dot(10*Math.cos(4*t),10*Math.sin(4*t),2,'white')
@@ -98,6 +100,7 @@ function customPupil(kind,x,y,t){
 }
 function topper(kind,t){
  if(kind==='orb')return;
+ if(['viking','sprout','tophat'].includes(kind))return extraHat(kind,t);
  if(kind==='bronze')return bronzeAntenna(t);
  if(kind==='fossil')return fossilTop();
  if(kind==='crown'){
@@ -121,7 +124,7 @@ function suitPart(look,k,side,pose,t,sway=0,open=false){
  const s=suits[look.suit],id='kit:'+s.id+':',clock=lessMotion?.matches?1:t;
  if(k==='head'){
   if(look.cap==='orb')antenna(clock,sway);
-  sprite(id+k,196,196,()=>{if(s.id==='dino')dinoHood(s);else if(s.id==='bones')skull();else{faceShell(s);armor(s)}});
+  sprite(id+k,222,222,()=>{if(s.id==='legend')lionHelmet(s);else if(s.id==='dino')dinoHood(s);else if(s.id==='bones')skull();else{faceShell(s);armor(s)}});
   if(s.id==='ghost')oval(0,38,23,15,'#8ce9c2');
   if(s.id==='bones')skullFace(pose,clock,look.eyes,t);
   else eyeAndMouth(pose,clock,look.eyes,s,t);
@@ -141,7 +144,7 @@ function suitPart(look,k,side,pose,t,sway=0,open=false){
     c.restore()
    }
   }
- }else if(k==='torso')sprite(id+k,104,104,()=>costumeBody(s));
+ }else if(k==='torso')sprite(id+k,132,108,()=>costumeBody(s));
  else if(k==='hand')at(0,0,0,()=>sprite(id+k+open,54,76,()=>hand(open,s)),-side,1);
  else if(k==='arm'||k==='wrist')sprite(id+k,50,80,()=>drawArm(k==='wrist',s));
  else sprite(id+k+side,64,62,()=>leg(k==='boot',side,s))
@@ -151,14 +154,15 @@ function portraitBot(el,look,t,headOnly=false){
  try{
   setup(el.getContext('2d'));
   c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,el.width,el.height);
-  const scale=el.height/(headOnly?226:368);
-  c.translate(el.width/2,el.height-(headOnly?90:19));c.scale(scale,scale);
+  const scale=el.height/(headOnly?250:368);
+  c.translate(el.width/2,el.height-(headOnly?108:19));c.scale(scale,scale);
   const calm=lessMotion?.matches||headOnly,tm=calm?1.35:t;
   const pose={look:{x:calm?0:Math.sin(tm)*.4,y:0}};
   const bob=calm?0:Math.sin(tm*3)*3;
   if(!headOnly){
    oval(0,5,85,10,'#061437a6');
    at(0,-179+bob,0,()=>ephemera(look.trail,tm,true));
+   if(suits[look.suit].id==='legend')at(0,-108+bob,0,()=>lionCloak(tm,.12));
    for(const side of [-1,1]){
     at(22*side,-53,0,()=>suitPart(look,'leg',side,pose,tm));
     at(22*side,-24,0,()=>suitPart(look,'boot',side,pose,tm));

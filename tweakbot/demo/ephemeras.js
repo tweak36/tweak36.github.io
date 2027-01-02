@@ -1,8 +1,9 @@
 'use strict';
 // A single reward unlocks the entire collection. Keep the original trail slot
 // so older loadouts remain compatible, translating its retired value on read.
-const ephemeras={orbit:'Orbit',volt:'Volt',bloom:'Bloom',frost:'Frost',wisps:'Wisps'};
+const ephemeras={orbit:'Orbit',volt:'Volt',bloom:'Bloom',frost:'Frost',wisps:'Wisps',...newAuras};
 function ephemeraIcon(kind){
+ if(Object.hasOwn(newAuras,kind))return extraIcon(kind);
  if(kind==='orbit'){
   at(0,0,-.42,()=>{
    oval(0,0,38,12,null,ink,9);oval(0,0,38,12,null,'#ffd253',5);
@@ -48,9 +49,10 @@ function orbitGem(x,y,r,tint){
 }
 // All particles use a fixed number of paths and cached painted sprites. Their
 // position depends only on pose and time, never on the previous flight path.
-function ephemera(kind,t,preview=false){
+function ephemera(kind,t,preview=false,rush=0){
  if(!Object.hasOwn(ephemeras,kind))return;
  if(lessMotion?.matches)t=1.15;
+ if(Object.hasOwn(newAuras,kind))return extraEffect(kind,t,preview,rush);
  const rx=preview?110:131,ry=preview?129:143;
  if(kind==='orbit'){
   for(const d of [-1,1]){
@@ -112,5 +114,5 @@ function ephemera(kind,t,preview=false){
 function drawEphemera(look,t){
  if(!Object.hasOwn(ephemeras,look.trail))return;
  const h=pos(head),p=pos(chest);
- at(h.x+.35*(p.x-h.x),h.y+.35*(p.y-h.y),0,()=>ephemera(look.trail,t))
+ at(h.x+.35*(p.x-h.x),h.y+.35*(p.y-h.y),0,()=>ephemera(look.trail,t,false,botEnergy()))
 }
