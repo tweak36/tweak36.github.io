@@ -16,7 +16,11 @@ const experiments=[
  {id:'tide',room:4,name:'Reef Rush',hint:'How high can the water reach?',how:'Tap one clear spot on the glass until water rushes in.',color:'#32bfff',
   art:'<path fill="#0783fb" d="M10 56Q23 57 32 32C45 4 75 16 75 40 52 26 51 64 75 56Q51 88 10 56Z"/><path fill="#83faff" d="M12 55C36 51 24 22 52 17Q73 15 75 40L64 35l-2 8-9-4-7 8-3-10Q32 58 12 55Z"/><circle cx="22" cy="29" r="5" fill="#bcfbff"/><path d="M26 60q13 3 21-5" stroke="white"/>'},
  {id:'storm',room:5,name:'Thunder Loop',hint:'Put lightning inside a twister.',how:'Tap Twister and Bolt within 3 seconds.',color:'#ffe041',
-  art:'<path fill="#b58cff" d="M12 28Q9 11 58 18q34 5 9 16-53 11-55-6zm8 15q25 4 47-4-3 17-35 14zm12 15 25-2-15 19Z"/><path fill="#ffe435" d="M54 14h15L52 36l12-2-29 34 7-23-12 1Z"/><path d="M21 26l12-2" stroke="white"/>'}
+  art:'<path fill="#b58cff" d="M12 28Q9 11 58 18q34 5 9 16-53 11-55-6zm8 15q25 4 47-4-3 17-35 14zm12 15 25-2-15 19Z"/><path fill="#ffe435" d="M54 14h15L52 36l12-2-29 34 7-23-12 1Z"/><path d="M21 26l12-2" stroke="white"/>'},
+ {id:'midnight',room:6,name:'Midnight Guest',hint:'What happens when the clock strikes twelve?',how:'Tap the clock on the right three times to strike midnight.',color:'#8bffdf',
+  art:'<path fill="#72fdd0" d="M17 68V41a28 28 0 0 1 56 0v30L60 62 49 74 36 63 24 73z"/><ellipse cx="35" cy="38" rx="5" ry="8"/><ellipse cx="55" cy="38" rx="5" ry="8"/><path d="M36 51q10 14 19 0z" fill="#582594"/>'},
+ {id:'coven',room:6,name:'Bat Ballet',hint:'Enchant the bats before they fly away.',how:'Tap Bats, then Hex within three seconds.',color:'#dd92ff',
+  art:'<path fill="#b567fa" d="M35 40Q17 19 8 28l4 28q10-8 16 6l17 9 17-9q6-14 16-6l4-28Q73 19 55 40l2-18-12 10-12-10Z"/><path d="M34 45l7 3m8 0 7-3" stroke="#b1ffce" stroke-width="5"/>'}
 ];
 function badge(e,earned){
  // The silver version is a blueprint. Full color and a gold bezel signal completion.
@@ -44,9 +48,11 @@ function updateProgress(){
  const count=stamps.size+'/'+experiments.length;
  $('tally').textContent=count;
  $('logCount').textContent=count;
- $('logNote').textContent=saveFailed?'Storage unavailable • This visit only':stamps.size===8?'All eight found! Tap a badge to see how you did it.':'Tap a badge for a clue. Earn the gold rim by experimenting.';
+ $('logNote').textContent=saveFailed?'Storage unavailable • This visit only':stamps.size===experiments.length?'All found! Tap a badge to see how you did it.':'Tap a badge for a clue. Earn the gold rim by experimenting.';
  $('meter').style.width=100*stamps.size/experiments.length+'%';
- [...$('roomList').children].forEach((el,i)=>{
+ if(typeof zones==='undefined')return;
+ zones.forEach(({card:el},i)=>{
+  if(!el)return;
   const room=experiments.filter(e=>e.room===i);
   el.querySelector('.stars').textContent=room.map(e=>stamps.has(e.id)?'★':'☆').join('');
  })
@@ -56,7 +62,7 @@ function showDiscovery(){
  noticeActive=true;
  const {e,first,count,daily}=notices.shift(),el=$('message');
  clearTimeout(messageTimer);
- el.innerHTML=badge(e,true)+'<span><small>'+(daily?'DAILY COMPLETE':first?(count===8?'ALL 8 FOUND':'NEW DISCOVERY  '+count+'/8'):'REPLAY')+'</small>'+(daily||e.name)+'</span>';
+ el.innerHTML=badge(e,true)+'<span><small>'+(daily?'DAILY COMPLETE':first?(count===experiments.length?'ALL FOUND':'NEW DISCOVERY  '+count+'/'+experiments.length):'REPLAY')+'</small>'+(daily||e.name)+'</span>';
  el.classList.add('show','prize');
  messageTimer=setTimeout(()=>{
   el.classList.remove('show','prize');el.textContent='';showDiscovery()
@@ -90,5 +96,5 @@ function showExperiments(open){
   };
   list.appendChild(b)
  }
- $('clue').textContent=stamps.size===8?'Workshop complete! Which experiment will you repeat?':'Find every reaction across the six rooms.';$('goRoom').hidden=true
+ $('clue').textContent=stamps.size===experiments.length?'Workshop complete! Which experiment will you repeat?':'Find every reaction across all seven rooms.';$('goRoom').hidden=true
 }

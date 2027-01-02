@@ -30,6 +30,7 @@ function secretStep(dt){
  const r=roomFX,s=r.secret,q=s.sequence;
  if(!q)return;
  q.t+=dt;
+ if(zone===6)return hauntChainStep(s,q,dt);
  if(zone>=4)return weatherChain(s,q);
  if(zone===0){
   // Carry a live charge through the steam line, crane, overhead lamp and chassis.

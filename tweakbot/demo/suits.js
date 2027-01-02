@@ -5,7 +5,8 @@ const suits=[
  {name:'Magma',id:'lava',light:'#ff9623',bright:'#fff680',mid:'#ec3c0c',low:'#590f24',metal:['#270e22','#c72d10','#ffdd62','#ff7806','#ac210c','#240e20','#fa5420'],tag:'Volcanic armor'},
  {name:'Nautilus',id:'dive',light:'#42ffe0',bright:'#a6ffff',mid:'#018995',low:'#01234c',metal:['#623213','#ed9427','#fff7a0','#f9b340','#c0651e','#59241d','#ffaa3a'],tag:'Deep-sea diver'},
  {name:'Neon',id:'cyber',light:'#fa69ff',bright:'#90ffff',mid:'#7132db',low:'#120e42',metal:['#1c1142','#db36fd','#ffcaff','#a242ff','#5d19bd','#23104b','#6e73fc'],tag:'Midnight racer'},
- {name:'Phantom',id:'ghost',light:'#87ffad',bright:'#e3ffdb',mid:'#26b68c',low:'#06374a',metal:['#07243a','#28b089','#ceffc2','#5cfdad','#1d9b8b','#12294c','#89ffaf'],tag:'Spectral engineer'}
+ {name:'Phantom',id:'ghost',light:'#87ffad',bright:'#e3ffdb',mid:'#26b68c',low:'#06374a',metal:['#07243a','#28b089','#ceffc2','#5cfdad','#1d9b8b','#12294c','#89ffaf'],tag:'Spectral engineer'},
+ {name:'Skeleton',id:'bones',light:'#8bffdb',bright:'#fffbe3',mid:'#47416e',low:'#100e29',metal:['#201735','#756784','#fffde4','#ede3ca','#ae9bba','#312141','#7864aa'],tag:'Haunted Mansion'}
 ];
 function armor(s){
  if(!s.id||s.id==='blue')return;
@@ -58,6 +59,7 @@ function armor(s){
  }
 }
 function costumeBody(s){
+ if(s.id==='bones')return ribcage(s);
  bodyShell(s);
  if(s.id==='blue')return;
  for(const side of [-1,1])at(0,0,0,()=>{
@@ -107,9 +109,10 @@ function suitPart(look,k,side,pose,t,sway=0,open=false){
  const s=suits[look.suit],id='kit:'+s.id+':',clock=lessMotion?.matches?1:t;
  if(k==='head'){
   if(look.cap==='orb')antenna(clock,sway);
-  sprite(id+k,196,196,()=>{faceShell(s);armor(s)});
+  sprite(id+k,196,196,()=>{if(s.id==='bones')skull();else{faceShell(s);armor(s)}});
   if(s.id==='ghost')oval(0,38,23,15,'#8ce9c2');
-  eyeAndMouth(pose,clock,look.eyes,s,t);
+  if(s.id==='bones')skullFace(pose,clock,look.eyes,t);
+  else eyeAndMouth(pose,clock,look.eyes,s,t);
   if(s.id==='dive'||s.id==='cyber'){
    path('M-57 -12Q-55 -40 -30 -38H12L-23 25H-36Z','#ffffff26');
    path('M22 -38H33L-2 23H-14Z','#ffffff32')

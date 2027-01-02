@@ -6,7 +6,8 @@ const zones=[
  {name:'Frost Lab',tip:'Shatter the ice canopy',color:'#65edff',src:'assets/frost.png',gear:[['spike','Icicles'],['drift','Blizzard'],['snow','Snowball']]},
  {name:'Orbit Bay',tip:'Crack the core in low gravity',color:'#eaa0ff',src:'assets/orbit.png',gear:[['ufo','UFO'],['nova','Nova'],['warp','Warp']]},
  {name:'Reef Base',tip:'Sound the deep sea',color:'#60ffda',src:'assets/reef.png',gear:[['bubble','Bubble'],['sonar','Sonar'],['anchorDrop','Anchor']]},
- {name:'Storm Spire',tip:'Charge the storm',color:'#ffe36a',src:'assets/storm.png',gear:[['twister','Twister'],['thunder','Bolt'],['hail','Hail']]}
+ {name:'Storm Spire',tip:'Charge the storm',color:'#ffe36a',src:'assets/storm.png',gear:[['twister','Twister'],['thunder','Bolt'],['hail','Hail']]},
+ {name:'Haunted Mansion',tip:'Skeleton Bot • Tap the clock',color:'#86ffcf',src:'assets/mansion.png',gear:[['bats','Bats'],['hex','Hex'],['toll','Toll']]}
 ];
 const exclusive=new Set();
 for(const z of zones)for(const t of z.gear){
@@ -17,15 +18,15 @@ function roomTools(){
  return zones[zone].gear.concat(tools.slice(3).map(t=>roomLabels[zone][t[0]]?[t[0],roomLabels[zone][t[0]],...t.slice(2)]:t))
 }
 function gravity(){return zone===3?9:zone===4?16:23}
-const cardsArt=['assets/workshop-card.jpg','assets/lava-card.jpg','assets/frost-card.jpg','assets/orbit-card.jpg','assets/reef-card.jpg','assets/storm-card.jpg'];
+const cardsArt=['assets/workshop-card.jpg','assets/lava-card.jpg','assets/frost-card.jpg','assets/orbit-card.jpg','assets/reef-card.jpg','assets/storm-card.jpg','assets/mansion-card.jpg'];
 let requestRoom=0;
 function closePicker(){
  requestRoom++;choosing=false;$('chooser').close();prevTime=0
 }
-async function chooseScene(i){
+async function chooseScene(i,fromLink=false){
  const token=++requestRoom,z=zones[i];
  if(zone===i){closePicker();return}
- wake();
+ if(!fromLink)wake();
  $('statusRoom').textContent='Loading '+z.name+'…';
  try{
   if(i&&!z.img){
@@ -41,8 +42,8 @@ async function chooseScene(i){
   return
  }
  if(zone)zones[zone].img=null;
- zone=i;discardUndo();reset(true);started=true;logo();buildRack();
- $('roomName').textContent=z.name;$('choose').style.setProperty('--hue',z.color);
+ zone=i;previewBones=i===6;discardUndo();reset(true);started=true;logo();buildRack();
+ $('choose').classList.toggle('mansion',i===6);$('roomName').textContent=z.name;$('choose').style.setProperty('--hue',z.color);
  msg(z.tip);chirp(240,620,.24,.07,'triangle');
  closePicker()
 }
@@ -58,7 +59,8 @@ function setupRooms(){
   btn.className='scene';btn.style.setProperty('--hue',z.color);
   btn.innerHTML='<img alt=""><span class="stars" aria-hidden="true"></span><b>'+z.name+'</b><small>'+z.tip+'</small>';
   btn.setAttribute('aria-label',z.name+' — '+z.tip);
-  cards.appendChild(btn);
+  if(i===6){btn.classList.add('haunted');cards.prepend(btn)}else cards.appendChild(btn);
+  z.card=btn;
   btn.onclick=()=>chooseScene(i)
  }
  updateProgress();
@@ -66,9 +68,9 @@ function setupRooms(){
   cancelDrag();choosing=true;
   $('statusRoom').textContent='';
   zones.forEach((z,i)=>{
-   const im=cards.children[i].firstElementChild;
+   const im=z.card.firstElementChild;
    if(!im.getAttribute('src')||im.complete&&!im.naturalWidth)im.src=cardsArt[i];
-   cards.children[i].setAttribute('aria-pressed',String(i===zone))
+   z.card.setAttribute('aria-pressed',String(i===zone))
   });
   benchTab(tab);panel.showModal();panel.scrollTop=0
  }
@@ -76,6 +78,7 @@ function setupRooms(){
  $('myBot').onclick=()=>openPicker('look');
 }
 function zoneArt(k){
+ if(['bats','hex','toll'].includes(k))return hauntGear(k);
  if(specialArt(k))return;
  const hot=['#fffde5','#ffec50','#ff8114','#c72508','#661720'],cold=['#fff','#acffff','#3bcaff','#135bdd','#102968'];
  if(k==='snow'||k==='slag'||k==='meteor'){
@@ -158,6 +161,7 @@ function activateZone(k,aim){
  const s=p.x<W*.5?-1:1;
  if(aim){smashZone(p);if(k!=='warp')fracture(p.x,p.y,1,true)}
  if(roomFX.secret.flight)return;
+ if(zone===6)return castHaunt(k,p,true);
  if(zone>=4)return castWeather(k,p,true);
  if(zone===1&&['geyser','slag'].includes(k))signalSecret('heat');
  if(zone===2&&['snow','spike'].includes(k))signalSecret('smash');
@@ -196,7 +200,8 @@ function wreckCeiling(){
  if(zone===1){activateZone('meteor',target);zoneEffect('geyser',target,1.35)}
  if(zone===2)activateZone('spike',target);
  if(zone===3)zoneEffect('nova',p,.8,{core:true});
- if(zone>=4)castWeather(zone===4?'anchorDrop':'hail',target)
+ if(zone===6)castHaunt('toll',target);
+ else if(zone>=4)castWeather(zone===4?'anchorDrop':'hail',target)
  noise(.54,.42,zone===2?4600:900);clang(.88)
 }
 function rupture(){
@@ -204,7 +209,8 @@ function rupture(){
  if(zone===1)burstLavaPipe();
  if(zone===2)zoneEffect('drift',{x:p.x,y:p.y},2,{s:1,pipe:true});
  if(zone===3)zoneEffect('vacuum',p,3.25);
- if(zone>=4)castWeather(zone===4?'bubble':'twister',pos(chest))
+ if(zone===6)castHaunt('bats',pos(chest));
+ else if(zone>=4)castWeather(zone===4?'bubble':'twister',pos(chest))
  noise(1.3,.23,1400)
 }
 function zoneStep(dt){
@@ -218,6 +224,7 @@ function zoneStep(dt){
  // Effects added by a broken fixture start on the next physics tick.
  for(const f of [...r.fields]){
   f.life-=dt;const a=f.d-f.life,p=pos(chest),dx=f.x-p.x;
+  if(f.haunt){hauntStep(f,a,dt);continue}
   if(f.weather){weatherStep(f,a,dt);continue}
   if(f.k==='meteor'||f.k==='spike'){
    if(a<f.delay)continue;
@@ -266,16 +273,18 @@ function zoneStep(dt){
 
 function drawZone(){
  const z=zones[zone],img=z.img,w=img.naturalWidth,h=img.naturalHeight;
- const floor=[0,.746,.727,.739,.741,.745][zone]*h;
- const top=compact?0:Math.max(0,floor-(F-20)*w/W*1.26);
- const width=compact?W*1.13:W+20;
+ const floor=[0,.746,.727,.739,.741,.745,.714][zone]*h;
+ const top=compact||zone===6?0:Math.max(0,floor-(F-20)*w/W*1.26);
+ const width=zone===6?W+18:compact?W*1.13:W+20;
  const offset=(W-width)/2-clamp((pos(chest).x-W/2)*.022,-8,8);
- c.drawImage(img,0,top,w,floor-top,offset,-2,width,F+2);
+ if(zone===6)mansionWall(img,offset,width,floor);
+ else c.drawImage(img,0,top,w,floor-top,offset,-2,width,F+2);
  c.drawImage(img,0,floor-1,w,h-floor+1,offset,F-1,width,H-F+4);
  rect(0,0,W,H,0,vgrad(0,H,['#00072277','#010a2210','#05082c25','#00061c60']));
  zoneAir(offset,width,top,floor)
 }
 function capsule(){
+ if(zone===6)return hauntedShelf();
  const col=zones[zone].color;
  metal(-75,-23,150,46,dark,13,true);
  metal(-58,-22,116,44,zone===1||zone===4?yellow:zone===2?aqua:plum,9,true);
@@ -298,6 +307,7 @@ function zoneFittings(){
  });
  if(duct.isStatic())at(p.x,p.y,0,capsule);
  if(lampCD<=0)at(l.x,l.y,0,()=>{
+  if(zone===6)return chandelier();
   if(zone!==3)metal(-65,-46,130,18,steel,6,true);
   if(zone>=4){
    at(0,9+Math.sin(time*2)*4,Math.sin(time)*.15,()=>toolImage(zone===4?'anchorDrop':'hail'),.82)
@@ -316,6 +326,7 @@ function zoneFittings(){
  for(const f of roomFX.fields){
   const a=f.d-f.life;
   c.save();c.globalAlpha=clamp(f.life*4,0,1);
+  if(f.haunt)hauntField(f,a);
   if(f.weather)weatherArt(f,a);
   if(f.k==='geyser'){
    let y=F*(1-clamp((a-.12)*3,0,.94));

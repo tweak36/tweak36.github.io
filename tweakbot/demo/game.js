@@ -234,7 +234,8 @@ function explode(b){
  fracture(p.x,p.y,b.k==='salvo'?2:3);
  if(zone===2&&b.k==='barrel')zoneEffect('drift',p,1.6,{s:p.x>W/2?-1:1});
  if(zone===3&&b.k==='barrel')zoneEffect('nova',p,.8);
- if(zone>=4&&b.k==='barrel')castWeather(zone===4?'bubble':'thunder',p)
+ if(zone===6&&b.k==='barrel')castHaunt('hex',p);
+ else if(zone>=4&&b.k==='barrel')castWeather(zone===4?'bubble':'thunder',p)
  burst(p.x,p.y,32);burst(p.x,p.y,9,'bolt');
  effects.push({x:p.x,y:p.y,type:'boom',vx:0,vy:0,life:.42,d:.42});
  shake=13;flash=.16;beacon=1;noise(.72,.9,1200);chirp(145,26,.6,.29,'triangle');
@@ -254,7 +255,7 @@ function remove(b){
 }
 function recycle(){
  for(let b of [...props])if(b.destroy){
-  if(b.k==='crate'){let p=pos(b);burst(p.x,p.y,18,['wood','spark','shard','bolt','shard','spark'][zone]);noise(.24,.45,2100)}
+  if(b.k==='crate'){let p=pos(b);burst(p.x,p.y,18,['wood','spark','shard','bolt','shard','spark','shard'][zone]);noise(.24,.45,2100)}
   else explode(b);
   remove(b)
  }
@@ -618,6 +619,7 @@ function drawChain(){
  })
 }
 function drawRobot(){
+ const look=activeLook();
  for(let e of joints)if(e.j){
   let x=e.j.getAnchorA();at(x.x*P,x.y*P,0,()=>sprite('joint',36,36,()=>joint(11)))
  }
@@ -625,7 +627,7 @@ function drawRobot(){
   let p=pos(b);
   at(p.x,p.y,b.getAngle(),()=>{
    const sway=b===head&&!lessMotion?.matches?clamp(head.getAngularVelocity()*.035,-.52,.52)+(bot.untilMood>time?.27*Math.sin(time*(bot.mood==='chill'?39:16)):0):0;
-   suitPart(equipped,b.k,b.side,bot,time,sway,!started)
+   suitPart(look,b.k,b.side,bot,time,sway,!started)
   })
  }
  let p=pos(head);
@@ -699,7 +701,8 @@ function render(){
  drawRoom();drawFittings();
  if(roomFX.secret.flood)floodBack(roomFX.secret.flood);
  if(roomFX.secret.lava)foundryBack(roomFX.secret.lava);
- if(zone>=4)chainArt();drawToyTrails();drawCastShadows();drawMachinery();
+ if(zone===6)hauntedChain();else if(zone>=4)chainArt();
+ drawToyTrails();drawCastShadows();drawMachinery();
  for(let b of props)shadow(b,b.radius*1.45);
  if(!roomFX.secret.flight){shadow(chest,92);for(let b of parts)if(pos(b).y>F-90)shadow(b,b.radius*1.7)}
  drawChain();drawProp(ball);
@@ -799,7 +802,11 @@ function workshopBackground(){
 }
 const vertical=main.clientWidth/main.clientHeight<.91;
 Promise.all([loadImage(brand,'assets/tweakfails-wordmark-160h-tm.png'),loadWorkshop(vertical).catch(()=>loadWorkshop(!vertical)),document.fonts.load('32px Lilita'),document.fonts.ready]).then(()=>{
- syncSound();logo();layout();reset();setupRooms();ready=true;render();$('load').remove();requestAnimationFrame(frame)
+ syncSound();logo();layout();reset();setupRooms();ready=true;render();
+ if(new URLSearchParams(location.search).get('room')==='mansion'){
+  $('choose').click();chooseScene(6,true)
+ }
+ $('load').remove();requestAnimationFrame(frame)
 }).catch(err=>{$('load').textContent='Workshop could not load. Please reload.';console.error(err)});
 
 
@@ -810,7 +817,7 @@ function slam(){
  chirp(550,80,.33,.07,'triangle');noise(.35,.19,1100)
 }
 function zap(){
- if(arc>0||roomFX.secret.flight)return;
+ if((arc>0&&zone!==6)||roomFX.secret.flight)return;
  if(!zone)signalSecret('power');
  started=true;activeUntil=time+6;if(zone)return machineStrike();
  arc=.42;wakeBot();bot.shock=.7;bot.dizzy=1;

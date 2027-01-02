@@ -1,6 +1,9 @@
 'use strict';
 const eyesList={classic:'Classic',heart:'Heart',pixel:'Pixel',star:'Star'};
 const caps={orb:['Beacon'],star:['Star',1],halo:['Halo',0,1],prop:['Propeller',0,3],crown:['Crown',8]};
+// The mansion previews Skeleton Bot without changing a saved outfit.
+let previewBones=false;
+function activeLook(){return previewBones?{...equipped,suit:suits.findIndex(s=>s.id==='bones')}:equipped}
 let equipped={suit:0,cap:'orb',eyes:'classic'},sample,benchPage='room',lastPaint=-100,lastCheck=-1000;
 let dayBook={day:null,tools:[],finds:[],wins:[]};
 function benchRead(name){
@@ -14,9 +17,10 @@ function dayNumber(date=new Date()){
  return Math.floor(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())/86400000)
 }
 function dailyPlan(n){
- // Cycle all eight reactions, always in different rooms on the same day.
- const a=experiments[n%8],candidates=experiments.filter(e=>e.room!==a.room);
- const b=candidates[(Math.floor(n/8)+n*3)%candidates.length];
+ // Preserve today’s assignments on devices that already started their set before this update.
+ const pool=n===dayBook.legacyDay?experiments.slice(0,8):experiments;
+ const a=pool[n%pool.length],candidates=pool.filter(e=>e.room!==a.room);
+ const b=candidates[(Math.floor(n/pool.length)+n*3)%candidates.length];
  return [a,b]
 }
 function rollDay(n=dayNumber()){
@@ -47,7 +51,7 @@ function dailyEvent(type,id){
   notices.push({e,first:true,daily:dayBook.wins.length===1?'Halo unlocked!':dayBook.wins.length===3?'Propeller unlocked!':'Day '+dayBook.wins.length+' cleared!'});
   if(!noticeActive)showDiscovery()
  }else if(tool&&items.length===4)msg('Tool sampler complete!  •  '+doneToday()+'/3');
- benchSave('daily.v1',dayBook);refreshCounter()
+ benchSave('daily.v1',{...dayBook,edition:2});refreshCounter()
 }
 function capLock(id){
  const [,finds,days]=caps[id];
@@ -61,6 +65,7 @@ function loadBench(){
   dayBook.wins=[...new Set(saved.wins.filter(Number.isInteger))];
   if(saved.day===dayNumber()&&Array.isArray(saved.tools)&&Array.isArray(saved.finds)){
    dayBook.day=saved.day;
+   if(!saved.edition||saved.legacyDay===saved.day)dayBook.legacyDay=saved.day;
    dayBook.tools=[...new Set(saved.tools.filter(k=>Object.hasOwn(toolByKey,k)))].slice(0,4);
    dayBook.finds=dailyPlan(saved.day).filter(e=>saved.finds.includes(e.id)).map(e=>e.id)
   }
@@ -99,7 +104,7 @@ function initBench(){
  }));
  $('equip').onclick=()=>{
   if(capLock(sample.cap)){benchTab(caps[sample.cap][2]?'daily':'log');return}
-  equipped={...sample};benchSave('look.v1',equipped);
+  previewBones=false;equipped={...sample};benchSave('look.v1',equipped);
   wake();chirp(385,990,.16,.06,'triangle');closePicker();
   msg(saveFailed?'Equipped for this visit':suits[equipped.suit].name+' equipped!')
  };
@@ -137,7 +142,7 @@ function benchTab(tab){
  $('lookPanel').hidden=tab!=='look';
  $('dailyPanel').hidden=tab!=='daily';
  for(const k of ['room','log','look','daily'])$(k+'Tab').setAttribute('aria-pressed',String(k===tab));
- if(tab==='look'){sample={...equipped};previewLook()}
+ if(tab==='look'){sample={...activeLook()};previewLook()}
  if(tab==='daily')showDaily();
  $('chooser').scrollTop=0
 }
