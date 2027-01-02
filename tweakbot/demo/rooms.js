@@ -43,18 +43,18 @@ async function chooseScene(i,fromLink=false){
   return
  }
  if(zone)zones[zone].img=null;
- zone=i;previewSuit=z.suit;discardUndo();reset(true);started=true;logo();buildRack();
+ zone=i;previewSuit=equipped.suit>=7?false:z.suit;discardUndo();reset(true);started=true;logo();buildRack();
  $('choose').classList.toggle('longName',!!z.suit);$('roomName').textContent=z.name;$('choose').style.setProperty('--hue',z.color);
  msg(z.tip);chirp(240,620,.24,.07,'triangle');
  closePicker()
 }
 function setupRooms(){
  const panel=$('chooser'),cards=$('roomList'),toggle=$('choose');
- loadStamps();initBench();
+ loadStamps();initRank();initBench();
  panel.onclose=()=>{if(!panel.open){requestRoom++;choosing=false;prevTime=0}};
  $('leave').onclick=closePicker;
  panel.onclick=e=>{if(e.target===panel)closePicker()};
- for(const tab of ['room','log','look','daily'])$(tab+'Tab').onclick=()=>benchTab(tab);
+ for(const tab of ['room','log','look','daily','rank'])$(tab+'Tab').onclick=()=>benchTab(tab);
  for(const [i,z] of zones.entries()){
   const btn=document.createElement('button');
   btn.className='scene';btn.style.setProperty('--hue',z.color);
@@ -77,6 +77,7 @@ function setupRooms(){
  }
  toggle.onclick=()=>openPicker('room');
  $('myBot').onclick=()=>openPicker('look');
+ $('score').onclick=()=>openPicker('rank');
 }
 function zoneArt(k){
  if(['hatch','quake','ptero'].includes(k))return paleoGear(k);

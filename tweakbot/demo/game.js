@@ -58,7 +58,15 @@ function react(mood,seconds){
  if(mood==='fish'||mood==='squid')for(let i=0;i<3;i++)chirp(290+i*70,760+i*110,.105,.045,'sine',i*.16);
  if(mood==='wink')chirp(740,1130,.095,.036,'sine',.09)
 }
-function points(n=0){score+=n;if(score>best){best=score;remember('record',best)}$('points').textContent=score.toLocaleString('en-US');$('best').textContent='BEST '+best.toLocaleString('en-US');$('combo').textContent=combo>1?'×'+combo+' COMBO':''}
+function points(n=0){
+ score+=n;
+ if(score>best){best=score;remember('record',best)}
+ if(n&&typeof earnRank==='function')earnRank(n);
+ const label=value=>typeof compactNumber==='function'?compactNumber(value):value.toLocaleString('en-US');
+ $('points').textContent=label(score);
+ $('best').textContent='BEST '+label(best);
+ $('combo').textContent=combo>1?'×'+combo+' COMBO':''
+}
 function layout(){
  const w=main.clientWidth,h=main.clientHeight;compact=w/h<.91;
  S=compact?Math.min(w/690,h/940):Math.min(w/1040,h/704);
@@ -622,6 +630,7 @@ function drawChain(){
  })
 }
 function drawRobot(){
+ flameRibbon();
  const look=activeLook();
  for(let e of joints)if(e.j){
   let x=e.j.getAnchorA();at(x.x*P,x.y*P,0,()=>sprite('joint',36,36,()=>joint(11)))
@@ -811,7 +820,7 @@ Promise.all([loadImage(brand,'assets/tweakfails-wordmark-160h-tm.png'),loadWorks
  const initial=slug?zones.findIndex(z=>z.slug===slug):-1;
  if(initial>0){
   $('choose').click();chooseScene(initial,true)
- }
+ }else if(new URLSearchParams(location.search).get('rank')==='1')$('score').click();
  $('load').remove();requestAnimationFrame(frame)
 }).catch(err=>{$('load').textContent='Workshop could not load. Please reload.';console.error(err)});
 

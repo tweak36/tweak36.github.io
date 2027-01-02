@@ -64,14 +64,15 @@ function updateProgress(){
 function showDiscovery(){
  if(!notices.length){noticeActive=false;return}
  noticeActive=true;
- const {e,first,count,daily}=notices.shift(),el=$('message');
+ const {e,first,count,daily,rank,number}=notices.shift(),el=$('message');
  clearTimeout(messageTimer);
- el.innerHTML=badge(e,true)+'<span><small>'+(daily?'DAILY COMPLETE':first?(count===experiments.length?'ALL FOUND':'NEW DISCOVERY  '+count+'/'+experiments.length):'REPLAY')+'</small>'+(daily||e.name)+'</span>';
+ if(rank)rankNotice(el,rank,number);
+ else el.innerHTML=badge(e,true)+'<span><small>'+(daily?'DAILY COMPLETE':first?(count===experiments.length?'ALL FOUND':'NEW DISCOVERY  '+count+'/'+experiments.length):'REPLAY')+'</small>'+(daily||e.name)+'</span>';
  el.classList.add('show','prize');
- if(e.id==='herd')el.classList.add('aboveHerd');
+ if(e?.id==='herd')el.classList.add('aboveHerd');
  messageTimer=setTimeout(()=>{
   el.classList.remove('show','prize','aboveHerd');el.textContent='';showDiscovery()
- },first?2600:1450)
+ },rank||first?2600:1450)
 }
 function logEvent(id){
  const first=stamp(id);

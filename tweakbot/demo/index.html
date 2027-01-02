@@ -267,15 +267,64 @@ button:focus-visible{outline:4px solid white;outline-offset:3px}
  .task em,#daySave{font-size:12px}
  #reward{margin:7px auto 4px}
 }
+/* Lifetime Destruction Rank */
+#pickTitle{grid-template-columns:1fr 1.12fr 1.03fr .92fr .95fr}
+#pickTitle #rankTab:not([aria-pressed=true]){color:#ffe572;background:linear-gradient(#624695,#291c52)}
+#pickTitle button{font-size:clamp(13px,3.7vw,20px)}
+#dailyCount,#logCount{display:block;width:fit-content;margin:2px auto 0;padding:1px 5px}
+#score{width:163px}
+#score div{position:relative;padding:0 5px 6px;gap:4px}
+#score svg{width:23px}
+#score span{font-size:27px}
+#hud #score b{white-space:nowrap;font-size:22px}
+#hud.compact #score,#hud.narrow #score{width:132px}
+#hud.compact #score span,#hud.narrow #score span{font-size:21px}
+#hud #score svg{width:19px}
+#hud #score div{padding:0 1px 6px}
+#score .rankStrip{position:absolute;bottom:4px;left:10%;width:80%;height:6px;border-radius:5px;background:#304565;overflow:hidden}
+#rankFill,#progressFill{display:block;height:100%;background:linear-gradient(90deg,#f6861f,#ffec61);border-radius:inherit;box-shadow:inset 0 1px #fff9}
+#score small{padding:1px 6px;letter-spacing:0;font-size:15px}
+#rankLevel{color:#7efbff;margin-right:4px;font-style:normal}
+#message.prize canvas{width:56px;height:56px}
+#suitGrid{grid-template-columns:repeat(5,minmax(0,1fr))}
+#suitGrid canvas{height:clamp(34px,6.5dvh,64px)}
+#suitGrid button{font-size:clamp(11px,2.9vw,15px)}
+#eyesGrid{grid-template-columns:repeat(5,minmax(0,1fr))}
+#capGrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+#trailGrid{grid-template-columns:1fr 1fr}
+#trailGrid button{display:flex;align-items:center;justify-content:center;padding:0 4px}
+#trailGrid canvas{width:42px;margin:0}
+#rankPanel{text-align:center}
+#rankHero{position:relative;display:grid;grid-template-columns:27% 1fr;align-items:center;border:2px solid #9274da;border-radius:18px;padding:12px 9px;background:radial-gradient(circle at 14% 51%,#7948b8,transparent 36%),linear-gradient(135deg,#232045,#351d64 61%,#15142f);box-shadow:inset 0 2px #fff3,0 4px #050d22;text-align:left;gap:4px}
+#rankHero h2{font-size:clamp(16px,4.72vw,29px);margin:0;text-align:left;color:#ffebb7;line-height:1.08}
+#rankBadge{position:relative;display:grid;place-items:center;aspect-ratio:1;max-width:114px;width:100%;margin:auto;font:clamp(35px,10vw,62px)/1 Lilita;text-shadow:0 3px #351850;isolation:isolate;padding-top:4px}
+#rankBadge:before,#rankBadge:after{content:'';inset:0;position:absolute;z-index:-1;clip-path:polygon(50% 0,74% 16%,99% 7%,91% 66%,50% 100%,9% 66%,1% 7%,26% 16%);background:linear-gradient(#fffddb,#ffb80a 55%,#ff820d)}
+#rankBadge:after{inset:9%;background:linear-gradient(#713db5,#301e67 58%,#0c2445 59%,#914e99)}
+#rankScore{display:block;font:clamp(31px,8vw,51px)/1.09 Lilita;color:#fff;text-shadow:0 3px #21113c;overflow-wrap:anywhere}
+#rankProgress{margin:6px 2px 5px 0;background:#0d0f28;border-radius:11px;height:13px;border:2px solid #100c25;box-shadow:0 1px #ffffff59}
+#rankNext{font:750 clamp(11px,3.05vw,17px)/1.2 Outfit;color:#ffdc67}
+#runStats,#rankSave{color:#c1d9f4;margin:11px 0 7px;font:650 clamp(12px,3.1vw,16px)/1.3 Outfit}
+#rankSave{font-size:clamp(11px,2.8vw,14px);margin-bottom:0}
+#rankPanel h3{margin:10px 0 9px;text-align:left;letter-spacing:1.6px;text-transform:uppercase;color:#8aeaff;font:800 clamp(11px,3vw,15px) Outfit}
+#rankList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.rankItem{display:flex;flex-direction:column;justify-content:center;align-items:center;position:relative;border-radius:16px;background:radial-gradient(ellipse at 50% 30%,#334476,#132747 68%,#0c1a34);border:2px solid #435e82;box-shadow:inset 0 1px #fff3,0 3px #040c20;padding:7px 3px}
+.rankItem.earned{border-color:#48ebbc}
+.rankItem.upcoming{border-color:#ffcf55;background:radial-gradient(ellipse at 50% 20%,#704133,#36203c 75%)}
+.rankItem canvas{height:clamp(42px,7.4dvh,79px);width:100%;object-fit:contain;filter:drop-shadow(0 3px 3px #060c26)}
+.rankItem b,.rankItem small,.rankItem em{display:block}
+.rankItem small{font:800 clamp(10px,2.8vw,15px) Outfit;color:var(--accent);letter-spacing:1px}
+.rankItem b{font:clamp(15px,4.15vw,23px)/1.02 Lilita;margin:3px 0;text-shadow:0 2px #091326}
+.rankItem em{color:#c6e6ff;font:700 clamp(11px,2.85vw,15px) Outfit}
+.rankItem.earned em{color:#83ffce}
+@media(min-width:670px){#rankList{grid-template-columns:repeat(3,minmax(0,1fr))}#rankHero{grid-template-columns:22% 1fr}}
+@media(max-height:510px){#rankHero{grid-template-columns:16% 1fr;padding:6px 10px}#rankBadge{width:66px;font-size:32px}#rankHero h2,#rankScore{display:inline;font-size:21px;margin-right:10px}#rankNext{font-size:13px}.rankItem{flex-direction:row;padding:4px}.rankItem canvas{width:28%}.rankItem b{font-size:16px}.rankItem small,.rankItem em{font-size:11px}}
 </style>
 <style>
-#suitGrid{grid-template-columns:repeat(7,minmax(0,1fr))}
-#suitGrid button{font-size:clamp(9px,2.6vw,15px)}
 #roomList .featured{border-color:var(--hue)}
 #roomList .featured small{font-size:clamp(10px,2.6vw,14px)}
 #roomList .featured b{font-size:clamp(16px,4.7vw,25px)}
 @media(min-width:760px){#roomList{grid-template-columns:repeat(4,minmax(0,1fr))}#roomList .scene b{font-size:clamp(18px,2.45vw,23px)}}
-@media(max-width:366px){#suitGrid button{font-size:8px}#roomList .featured small{font-size:9px}}
+@media(max-width:366px){#roomList .featured small{font-size:9px}}
 .mansion img{object-position:50% 31%}
 .featured b{color:#fff8d7;font-size:clamp(24px,6vw,34px)}
 .featured:after{background:linear-gradient(transparent,#0f0322c4 63%,#140829)}
@@ -291,7 +340,7 @@ button:focus-visible{outline:4px solid white;outline-offset:3px}
 <svg viewBox="0 0 50 52" aria-hidden="true"><g stroke="#211343" stroke-width="3" stroke-linejoin="round"><path d="M25 15V6" stroke="#fff"/><circle cx="25" cy="6" r="5" fill="#ffcf4c"/><rect x="2" y="22" width="46" height="16" rx="5" fill="#64faff"/><rect x="7" y="13" width="36" height="33" rx="13" fill="#25dafe"/><rect x="11" y="18" width="28" height="19" rx="9" fill="#202250"/></g><path d="M19 25v5m12-5v5" stroke="white" stroke-width="5" stroke-linecap="round"/><path d="M21 40q4 4 8 0" fill="none" stroke="#22254d" stroke-width="2"/></svg>
 <span>My Bot<small id="botProgress">Daily 0/3</small></span></button>
 <div id="controls">
-<div id="score"><div><svg viewBox="0 0 32 40"><path d="M16 2 3 24h11l-3 14 19-25H18l6-11Z" fill="#ffb200" stroke="#ffe57a" stroke-width="3" stroke-linejoin="round"/><path d="M16 3 5 22h10l-2 7 10-13h-9l8-13Z" fill="#fff771"/></svg><span id="points">0</span></div><small id="best">BEST 0</small><b id="combo"></b></div>
+<button id="score" aria-haspopup="dialog"><div><svg viewBox="0 0 32 40"><path d="M16 2 3 24h11l-3 14 19-25H18l6-11Z" fill="#ffb200" stroke="#ffe57a" stroke-width="3" stroke-linejoin="round"/><path d="M16 3 5 22h10l-2 7 10-13h-9l8-13Z" fill="#fff771"/></svg><span id="points">0</span><i class="rankStrip"><i id="rankFill"></i></i></div><small><i id="rankLevel">R0</i><i id="best" style="font-style:normal">BEST 0</i></small><b id="combo"></b></button>
 <button class="round" id="sound" aria-label="Sound" title="Sound (M)" aria-pressed="true"><svg viewBox="0 0 36 36" fill="white"><path d="M3 12h7L19 5v26l-9-7H3Z"/><path id="waves" stroke="white" stroke-width="3.5" fill="none" stroke-linecap="round" d="M24 12q5 6 0 12M29 7q10 11 0 22"/></svg></button>
 <button class="round" id="slow" aria-label="Slow motion" title="Slow motion (S)" aria-pressed="false"><svg viewBox="0 0 36 36" fill="none" stroke="white" stroke-width="3.4" stroke-linecap="round"><circle cx="18" cy="21" r="12.5"/><path d="M14 3h8m-4 1v4m10 3 3-3M18 21l5-7"/><circle cx="18" cy="21" r="1"/></svg></button>
 <button class="round" id="reset" aria-label="Reset room" title="Reset room (R)"><svg viewBox="0 0 36 36" fill="white"><path d="M9 10a13 13 0 1 1-3 13" stroke="white" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M3 3v14h14Z"/></svg></button>
@@ -299,14 +348,17 @@ button:focus-visible{outline:4px solid white;outline-offset:3px}
 <div id="tray" aria-label="Workshop tools"><button id="nextRack" aria-label="More tools"><svg viewBox="0 0 40 42"><path d="M10 6L29 21 10 36" stroke="#63300c" stroke-width="15" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M10 6L29 21 10 36" stroke="white" stroke-width="9" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg><span id="pageNum">1/3</span></button></div><div role="status" id="message"></div>
 </div>
 <button hidden id="undo">↶ Undo reset</button><div id="load"><img src="assets/tweakfails-icon-192.png" alt="">Warming up the workshop…</div>
-<dialog id="chooser" aria-label="Tweak Bot Workshop"><div id="picker"><nav id="pickTitle"><button id="roomTab">Rooms</button><button id="lookTab">My Bot</button><button id="dailyTab">Daily <span id="dailyCount"></span></button><button id="logTab" aria-label="Experiment Log">Log <span id="logCount"></span></button></nav><button id="leave" aria-label="Close">&times;</button><div id="statusRoom" role="status"></div><div id="roomList"></div>
+<dialog id="chooser" aria-label="Tweak Bot Workshop"><div id="picker"><nav id="pickTitle"><button id="roomTab">Rooms</button><button id="lookTab">My Bot</button><button id="rankTab">Rank</button><button id="dailyTab">Daily <span id="dailyCount"></span></button><button id="logTab" aria-label="Experiment Log">Log <span id="logCount"></span></button></nav><button id="leave" aria-label="Close">&times;</button><div id="statusRoom" role="status"></div><div id="roomList"></div>
 <section id="lookPanel" hidden>
 <div id="displayCase"><div id="stage"><canvas width="504" height="736" id="model" aria-label="Tweak Bot preview"></canvas></div>
 <div id="identity"><small>My workshop</small><strong id="suitName"></strong><span id="suitTag"></span><div><button id="equip">Equip &amp; play</button></div><span id="lookInfo" role="status"></span></div></div>
 <div id="customize"><h3>Suits</h3><div class="kit" id="suitGrid"></div>
 <h3>Eyes</h3><div class="kit" id="eyesGrid"></div>
-<h3>Headgear</h3><div class="kit" id="capGrid"></div></div>
+<h3>Headgear</h3><div class="kit" id="capGrid"></div><h3>Trail</h3><div class="kit" id="trailGrid"></div></div>
 </section>
+<section id="rankPanel" hidden>
+<div id="rankHero"><div id="rankBadge"></div><div><h2>Lifetime Destruction Rank</h2><strong id="rankScore"></strong><div id="rankProgress"><i id="progressFill"></i></div><div id="rankNext"></div></div></div>
+<div id="runStats"></div><h3>Permanent rewards</h3><div id="rankList"></div><div id="rankSave"></div></section>
 <section id="dailyPanel" hidden>
 <span id="dayText"></span><strong id="dailyTitle"></strong>
 <div id="tasks"></div>
@@ -321,6 +373,6 @@ button:focus-visible{outline:4px solid white;outline-offset:3px}
 </section></div></dialog>
 </main>
 <script src="vendor/planck.min.js"></script>
-<script src="studio.js?v=rex1"></script><script src="art.js?v=rigs5"></script><script src="workshop.js?v=lava10"></script><script src="rooms.js?v=rex1"></script>
-<script src="machines.js?v=rex1"></script><script src="secrets.js?v=rex1"></script><script src="ambient.js?v=rex1"></script><script src="expansion.js?v=rex1"></script><script src="reef-flood.js?v=rex1"></script><script src="foundry-flood.js?v=rex1"></script><script src="experiments.js?v=rex1"></script><script src="suits.js?v=rex1"></script><script src="bench.js?v=rex1"></script><script src="mansion.js?v=rex1"></script><script src="jurassic.js?v=rex1"></script><script src="game.js?v=rex1"></script>
+<script src="studio.js?v=rank1"></script><script src="art.js?v=rigs5"></script><script src="workshop.js?v=lava10"></script><script src="rooms.js?v=rank1"></script>
+<script src="machines.js?v=rank1"></script><script src="secrets.js?v=rank1"></script><script src="ambient.js?v=rank1"></script><script src="expansion.js?v=rank1"></script><script src="reef-flood.js?v=rank1"></script><script src="foundry-flood.js?v=rank1"></script><script src="experiments.js?v=rank1"></script><script src="suits.js?v=rank1"></script><script src="bench.js?v=rank1"></script><script src="mansion.js?v=rank1"></script><script src="jurassic.js?v=rank1"></script><script src="ranks.js?v=rank1"></script><script src="game.js?v=rank1"></script>
 </body></html>

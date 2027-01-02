@@ -1,10 +1,10 @@
 'use strict';
-const eyesList={classic:'Classic',heart:'Heart',pixel:'Pixel',star:'Star'};
-const caps={orb:['Beacon'],star:['Star',1],halo:['Halo',0,1],prop:['Propeller',0,3],crown:['Crown',8]};
+const eyesList={classic:'Classic',heart:'Heart',pixel:'Pixel',star:'Star',electric:'Electric'};
+const caps={orb:['Beacon'],star:['Star',1],halo:['Halo',0,1],prop:['Propeller',0,3],crown:['Crown',8],bronze:['Bronze'],fossil:['Fossil']};
 // Preview the room suit without changing a saved outfit.
 let previewSuit=false;
 function activeLook(){return previewSuit?{...equipped,suit:suits.findIndex(s=>s.id===previewSuit)}:equipped}
-let equipped={suit:0,cap:'orb',eyes:'classic'},sample,benchPage='room',lastPaint=-100,lastCheck=-1000;
+let equipped={suit:0,cap:'orb',eyes:'classic',trail:'off'},sample,benchPage='room',lastPaint=-100,lastCheck=-1000;
 let dayBook={day:null,tools:[],finds:[],wins:[]};
 function benchRead(name){
  try{return JSON.parse(localStorage.getItem(prefix+name))}catch{return null}
@@ -76,9 +76,14 @@ function loadBench(){
  rollDay();refreshCounter();
  const look=benchRead('look.v1');
  if(look){
+  if(look.trail==='fire')equipped.trail='fire';
   if(Number.isInteger(look.suit)&&suits[look.suit])equipped.suit=look.suit;
   if(Object.hasOwn(eyesList,look.eyes))equipped.eyes=look.eyes;
-  if(Object.hasOwn(caps,look.cap)&&!capLock(look.cap))equipped.cap=look.cap
+  if(Object.hasOwn(caps,look.cap)&&!capLock(look.cap))equipped.cap=look.cap;
+  if(typeof ranks!=='undefined'){
+   const defaults={suit:0,cap:'orb',eyes:'classic',trail:'off'};
+   for(const r of ranks)if(r.at>lifetime&&equipped[r.kind]===r.key)equipped[r.kind]=defaults[r.kind]
+  }
  }
 }
 function initBench(){
@@ -103,9 +108,12 @@ function initBench(){
  }));
  for(const [key,[label]] of Object.entries(caps))make('cap',key,label,el=>iconKit(el,()=>{
   if(key==='orb'){metal(-6,0,12,25,steel);dot(0,-6,21,rad(6,-15,27,'#fff','#ffbf00','#b42802'),ink,2)}
-  else at(0,94,0,()=>topper(key,0))
+  else at(0,94,0,()=>topper(key,0),.9)
  }));
+ make('trail','off','Off',el=>iconKit(el,()=>{dot(0,0,24,null,'#aecde5',6);line(-17,-17,17,17,'#aecde5',6)}));
+ make('trail','fire','Flame',el=>iconKit(el,()=>at(0,0,.7,fireDrop)));
  $('equip').onclick=()=>{
+  if(lockedRank(sample)){benchTab('rank');return}
   if(capLock(sample.cap)){benchTab(caps[sample.cap][2]?'daily':'log');return}
   previewSuit=false;equipped={...sample};benchSave('look.v1',equipped);
   wake();chirp(385,990,.16,.06,'triangle');closePicker();
@@ -122,18 +130,19 @@ function iconKit(el,draw){
  try{setup(el.getContext('2d'));c.translate(90,90);c.scale(1.9,1.9);draw()}finally{setup(old)}
 }
 function previewLook(){
- const s=suits[sample.suit],lock=capLock(sample.cap);
+ const s=suits[sample.suit],prize=lockedRank(sample),lock=prize?'Unlock at '+compactNumber(prize.at)+' lifetime points':capLock(sample.cap);
  $('lookPanel').style.setProperty('--tint',s.light);
  $('suitName').textContent=s.name;
  $('suitTag').textContent=s.tag;
- for(const group of ['suit','eyes','cap'])for(const b of $(group+'Grid').children){
-  const id=b.dataset.key,busy=group==='cap'&&!!capLock(id);
+ for(const group of ['suit','eyes','cap','trail'])for(const b of $(group+'Grid').children){
+  const id=b.dataset.key,milestone=lockedRank({[group]:group==='suit'?Number(id):id});
+  const busy=!!milestone||group==='cap'&&!!capLock(id);
   b.setAttribute('aria-pressed',String(String(sample[group])===id));
   b.classList.toggle('locked',busy);
-  if(group==='cap')b.setAttribute('aria-label',caps[id][0]+(busy?', locked. '+capLock(id):''))
+  b.setAttribute('aria-label',b.textContent+(milestone?', locked until '+compactNumber(milestone.at)+' lifetime points':busy?', locked. '+capLock(id):''))
  }
  $('lookInfo').textContent=lock||(saveFailed?'Saved for this visit only':'Free preview • Cosmetic only');
- $('equip').textContent=lock?(caps[sample.cap][2]?'See Daily':'See Log'):Object.keys(sample).every(k=>sample[k]===equipped[k])?'Equipped  ✓':'Equip & play';
+ $('equip').textContent=prize?'See Rank':lock?(caps[sample.cap][2]?'See Daily':'See Log'):Object.keys(sample).every(k=>sample[k]===equipped[k])?'Equipped  ✓':'Equip & play';
  portraitBot($('model'),sample,performance.now()/1000)
 }
 function benchTab(tab){
@@ -144,7 +153,9 @@ function benchTab(tab){
  $('roomList').hidden=tab!=='room';
  $('lookPanel').hidden=tab!=='look';
  $('dailyPanel').hidden=tab!=='daily';
- for(const k of ['room','log','look','daily'])$(k+'Tab').setAttribute('aria-pressed',String(k===tab));
+ $('rankPanel').hidden=tab!=='rank';
+ if(tab==='rank')showRanks();
+ for(const k of ['room','log','look','daily','rank'])$(k+'Tab').setAttribute('aria-pressed',String(k===tab));
  if(tab==='look'){sample={...activeLook()};previewLook()}
  if(tab==='daily')showDaily();
  $('chooser').scrollTop=0

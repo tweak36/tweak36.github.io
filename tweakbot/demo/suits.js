@@ -7,10 +7,13 @@ const suits=[
  {name:'Neon',id:'cyber',light:'#fa69ff',bright:'#90ffff',mid:'#7132db',low:'#120e42',metal:['#1c1142','#db36fd','#ffcaff','#a242ff','#5d19bd','#23104b','#6e73fc'],tag:'Midnight racer'},
  {name:'Phantom',id:'ghost',light:'#87ffad',bright:'#e3ffdb',mid:'#26b68c',low:'#06374a',metal:['#07243a','#28b089','#ceffc2','#5cfdad','#1d9b8b','#12294c','#89ffaf'],tag:'Spectral engineer'},
  {name:'Skeleton',id:'bones',light:'#8bffdb',bright:'#fffbe3',mid:'#47416e',low:'#100e29',metal:['#201735','#756784','#fffde4','#ede3ca','#ae9bba','#312141','#7864aa'],tag:'Haunted Mansion'},
- {name:'Dino',id:'dino',light:'#bdff43',bright:'#fff693',mid:'#42be42',low:'#03544a',metal:['#073637','#58c333','#ddff61','#7dd62f','#159c50','#064a46','#43dc6f'],tag:'Jurassic Disaster'}
+ {name:'Dino',id:'dino',light:'#bdff43',bright:'#fff693',mid:'#42be42',low:'#03544a',metal:['#073637','#58c333','#ddff61','#7dd62f','#159c50','#064a46','#43dc6f'],tag:'Jurassic Disaster'},
+ {name:'Gold',id:'gold',light:'#ffe64f',bright:'#fffac4',mid:'#ffbb15',low:'#97400c',metal:['#682305','#ee8d05','#ffed6a','#fffed0','#ffb612','#bf4e03','#681c08'],tag:'Golden Armor'},
+ {name:'Legend',id:'legend',light:'#ed9aff',bright:'#d2ffff',mid:'#833fea',low:'#1b0a49',metal:['#110934','#431681','#9444ff','#f1c7ff','#6744e3','#191255','#50e8ff'],tag:'Legendary Tweak Bot'}
 ];
 function armor(s){
  if(!s.id||s.id==='blue')return;
+ if(s.id==='gold'||s.id==='legend')return trophyArmor(s);
  const lava=s.id==='lava',diver=s.id==='dive',cyber=s.id==='cyber';
  const iron=['#0a1024','#637390','#31374c','#181327','#080a20'],gold=suits[2].metal;
  const plate=vgrad(-74,60,iron);
@@ -63,6 +66,7 @@ function costumeBody(s){
  if(s.id==='dino')return dinoArmor(s);
  if(s.id==='bones')return ribcage(s);
  bodyShell(s);
+ if(s.id==='gold'||s.id==='legend')return trophyChest(s);
  if(s.id==='blue')return;
  for(const side of [-1,1])at(0,0,0,()=>{
   path('M19 -18L44 -30 37 2 25 10Z',vgrad(-25,35,s.id==='dive'?s.metal:dark),ink,1.5);
@@ -76,7 +80,11 @@ function costumeBody(s){
 function customPupil(kind,x,y,t){
  if(kind==='classic')return false;
  at(x,y,0,()=>{
-  if(kind==='heart'){
+  if(kind==='electric'){
+   dot(0,0,18,rad(0,0,18,'#4180ff','#062a75','#030d27'),ink,1.5);
+   path('M2 -16L-11 2H-2L-6 16 10 -4H3L8 -16Z','#dcffff','#20eaff',2);
+   dot(10*Math.cos(4*t),10*Math.sin(4*t),2,'white')
+  }else if(kind==='heart'){
    path('M0 16C-37 -9 -10 -25 0 -11C10 -25 37 -9 0 16Z',vgrad(-16,32,['#ff9dc2','#ff1651','#a30340']),ink,2.5);
    dot(-9,-9,3,'white')
   }else if(kind==='pixel'){
@@ -90,6 +98,8 @@ function customPupil(kind,x,y,t){
 }
 function topper(kind,t){
  if(kind==='orb')return;
+ if(kind==='bronze')return bronzeAntenna(t);
+ if(kind==='fossil')return fossilTop();
  if(kind==='crown'){
   path('M-29 -72L-34 -101 -15 -89 0 -105 15 -89 34 -101 29 -72Z',vgrad(-106,36,yellow),'#461c17',2.5);
   rect(-30,-80,60,9,4,vgrad(-80,9,yellow),ink,2);
@@ -148,6 +158,7 @@ function portraitBot(el,look,t,headOnly=false){
   const bob=calm?0:Math.sin(tm*3)*3;
   if(!headOnly){
    oval(0,5,85,10,'#061437a6');
+   if(look.trail==='fire')flamePreview(tm);
    for(const side of [-1,1]){
     at(22*side,-53,0,()=>suitPart(look,'leg',side,pose,tm));
     at(22*side,-24,0,()=>suitPart(look,'boot',side,pose,tm));
