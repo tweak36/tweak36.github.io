@@ -5,7 +5,9 @@ const bg=new Image(),portrait=new Image(),brand=new Image(),main=document.queryS
 const loadImage=(image,url)=>new Promise((ok,no)=>{image.onload=ok;image.onerror=no;image.src=url});
 let W,H,S,F,compact,world,ground,parts,props,joints,head,chest,anchor,ball,bot,home,breaking,ready=false;
 let time=0,slow=false,sound=true,audio,score=0,best=0,combo=0,chain=0,drag=null,cursor={x:0,y:0},effects=[],shake=0,flash=0,started=false,messageTimer,hitLock=0,beacon=0;
-const prefix=location.search.includes('test')?'tb.test.':'tb.v1.';
+// Choose the save namespace before reading any preferences, records or progress.
+const rewardPreview=/(?:^\?|&)sandbox=rewards(?:&|$)/.test(location.search);
+const prefix=rewardPreview?'tb.preview.rewards.':/(?:^\?|&)test(?:[=&]|$)/.test(location.search)?'tb.test.':'tb.v1.';
 let press,coil,arc=0,activeUntil=0,lastLaunch=0;
 try{best=Number(localStorage.getItem(prefix+'record'))||0;sound=localStorage.getItem(prefix+'sound')!=='off'}catch{}
 function remember(k,val){try{localStorage.setItem(prefix+k,val)}catch{}}
@@ -630,8 +632,8 @@ function drawChain(){
  })
 }
 function drawRobot(){
- flameRibbon();
  const look=activeLook();
+ drawEphemera(look,time);
  for(let e of joints)if(e.j){
   let x=e.j.getAnchorA();at(x.x*P,x.y*P,0,()=>sprite('joint',36,36,()=>joint(11)))
  }
@@ -821,6 +823,7 @@ Promise.all([loadImage(brand,'assets/tweakfails-wordmark-160h-tm.png'),loadWorks
  if(initial>0){
   $('choose').click();chooseScene(initial,true)
  }else if(new URLSearchParams(location.search).get('rank')==='1')$('score').click();
+ else if(rewardPreview){$('myBot').click();$('equip').focus({preventScroll:true})}
  $('load').remove();requestAnimationFrame(frame)
 }).catch(err=>{$('load').textContent='Workshop could not load. Please reload.';console.error(err)});
 

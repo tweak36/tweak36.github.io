@@ -291,9 +291,13 @@ button:focus-visible{outline:4px solid white;outline-offset:3px}
 #suitGrid button{font-size:clamp(11px,2.9vw,15px)}
 #eyesGrid{grid-template-columns:repeat(5,minmax(0,1fr))}
 #capGrid{grid-template-columns:repeat(4,minmax(0,1fr))}
-#trailGrid{grid-template-columns:1fr 1fr}
-#trailGrid button{display:flex;align-items:center;justify-content:center;padding:0 4px}
-#trailGrid canvas{width:42px;margin:0}
+#trailGrid{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+#trailGrid button{font-size:clamp(11px,3.1vw,16px)}
+#trailGrid canvas{height:clamp(30px,5.9dvh,57px)}
+.rewardPreview #rankLevel{color:#ffe04b;background:#66368c;padding:1px 5px;border-radius:7px}
+.rewardPreview #identity small{color:#ffe77c}
+.rewardPreview #lookInfo{color:#9bfff4}
+.rewardPreview #score small{font-size:14px}
 #rankPanel{text-align:center}
 #rankHero{position:relative;display:grid;grid-template-columns:27% 1fr;align-items:center;border:2px solid #9274da;border-radius:18px;padding:12px 9px;background:radial-gradient(circle at 14% 51%,#7948b8,transparent 36%),linear-gradient(135deg,#232045,#351d64 61%,#15142f);box-shadow:inset 0 2px #fff3,0 4px #050d22;text-align:left;gap:4px}
 #rankHero h2{font-size:clamp(16px,4.72vw,29px);margin:0;text-align:left;color:#ffebb7;line-height:1.08}
@@ -350,11 +354,11 @@ button:focus-visible{outline:4px solid white;outline-offset:3px}
 <button hidden id="undo">↶ Undo reset</button><div id="load"><img src="assets/tweakfails-icon-192.png" alt="">Warming up the workshop…</div>
 <dialog id="chooser" aria-label="Tweak Bot Workshop"><div id="picker"><nav id="pickTitle"><button id="roomTab">Rooms</button><button id="lookTab">My Bot</button><button id="rankTab">Rank</button><button id="dailyTab">Daily <span id="dailyCount"></span></button><button id="logTab" aria-label="Experiment Log">Log <span id="logCount"></span></button></nav><button id="leave" aria-label="Close">&times;</button><div id="statusRoom" role="status"></div><div id="roomList"></div>
 <section id="lookPanel" hidden>
-<div id="displayCase"><div id="stage"><canvas width="504" height="736" id="model" aria-label="Tweak Bot preview"></canvas></div>
+<div id="displayCase"><div id="stage"><canvas width="580" height="736" id="model" aria-label="Tweak Bot preview"></canvas></div>
 <div id="identity"><small>My workshop</small><strong id="suitName"></strong><span id="suitTag"></span><div><button id="equip">Equip &amp; play</button></div><span id="lookInfo" role="status"></span></div></div>
-<div id="customize"><h3>Suits</h3><div class="kit" id="suitGrid"></div>
+<div id="customize"><h3>Ephemeras</h3><div class="kit" id="trailGrid"></div><h3>Suits</h3><div class="kit" id="suitGrid"></div>
 <h3>Eyes</h3><div class="kit" id="eyesGrid"></div>
-<h3>Headgear</h3><div class="kit" id="capGrid"></div><h3>Trail</h3><div class="kit" id="trailGrid"></div></div>
+<h3>Headgear</h3><div class="kit" id="capGrid"></div></div>
 </section>
 <section id="rankPanel" hidden>
 <div id="rankHero"><div id="rankBadge"></div><div><h2>Lifetime Destruction Rank</h2><strong id="rankScore"></strong><div id="rankProgress"><i id="progressFill"></i></div><div id="rankNext"></div></div></div>
@@ -373,6 +377,6 @@ button:focus-visible{outline:4px solid white;outline-offset:3px}
 </section></div></dialog>
 </main>
 <script src="vendor/planck.min.js"></script>
-<script src="studio.js?v=rank1"></script><script src="art.js?v=rigs5"></script><script src="workshop.js?v=lava10"></script><script src="rooms.js?v=rank1"></script>
-<script src="machines.js?v=rank1"></script><script src="secrets.js?v=rank1"></script><script src="ambient.js?v=rank1"></script><script src="expansion.js?v=rank1"></script><script src="reef-flood.js?v=rank1"></script><script src="foundry-flood.js?v=rank1"></script><script src="experiments.js?v=rank1"></script><script src="suits.js?v=rank1"></script><script src="bench.js?v=rank1"></script><script src="mansion.js?v=rank1"></script><script src="jurassic.js?v=rank1"></script><script src="ranks.js?v=rank1"></script><script src="game.js?v=rank1"></script>
+<script src="studio.js?v=aura1"></script><script src="art.js?v=rigs5"></script><script src="workshop.js?v=lava10"></script><script src="rooms.js?v=aura1"></script>
+<script src="machines.js?v=aura1"></script><script src="secrets.js?v=aura1"></script><script src="ambient.js?v=aura1"></script><script src="expansion.js?v=aura1"></script><script src="reef-flood.js?v=aura1"></script><script src="foundry-flood.js?v=aura1"></script><script src="experiments.js?v=aura1"></script><script src="suits.js?v=aura1"></script><script src="bench.js?v=aura1"></script><script src="mansion.js?v=aura1"></script><script src="jurassic.js?v=aura1"></script><script src="ephemeras.js?v=aura1"></script><script src="ranks.js?v=aura1"></script><script src="game.js?v=aura1"></script>
 </body></html>

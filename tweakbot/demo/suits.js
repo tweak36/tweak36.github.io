@@ -158,7 +158,7 @@ function portraitBot(el,look,t,headOnly=false){
   const bob=calm?0:Math.sin(tm*3)*3;
   if(!headOnly){
    oval(0,5,85,10,'#061437a6');
-   if(look.trail==='fire')flamePreview(tm);
+   at(0,-179+bob,0,()=>ephemera(look.trail,tm,true));
    for(const side of [-1,1]){
     at(22*side,-53,0,()=>suitPart(look,'leg',side,pose,tm));
     at(22*side,-24,0,()=>suitPart(look,'boot',side,pose,tm));

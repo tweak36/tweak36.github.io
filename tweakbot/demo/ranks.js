@@ -5,7 +5,7 @@ const ranks=[
  {at:2000000,title:'Bronze Antenna',kind:'cap',key:'bronze',color:'#ffad72'},
  {at:5000000,title:'Electric Eyes',kind:'eyes',key:'electric',color:'#60faff'},
  {at:10000000,title:'Golden Armor',kind:'suit',key:7,color:'#ffda55'},
- {at:20000000,title:'Flaming Trail',kind:'trail',key:'fire',color:'#ff8053'},
+ {at:20000000,title:'Ephemera Collection',kind:'trail',key:'orbit',color:'#e5a1ff'},
  {at:35000000,title:'Fossil Crown',kind:'cap',key:'fossil',color:'#aaff91'},
  {at:60000000,title:'Legendary Tweak Bot',kind:'suit',key:8,color:'#e6a5ff'}
 ];
@@ -21,7 +21,8 @@ function readRank(){
 function loadRank(){
  if(rankLoaded)return;
  const saved=readRank();
- lifetime=banked=saved??(Number.isSafeInteger(best)&&best>0?best:0);
+ const prior=Number.isSafeInteger(best)&&best>0?best:0;
+ lifetime=banked=Math.max(saved??prior,typeof rewardPreview!=='undefined'&&rewardPreview?ranks.at(-1).at:0);
  rankLoaded=true;
  if(saved===null)benchSave(rankKey,lifetime)
 }
@@ -40,7 +41,7 @@ function rankPercent(){
 function paintRank(){
  const i=rankIndex();
  $('rankFill').style.width=rankPercent()+'%';
- $('rankLevel').textContent='R'+i;
+ $('rankLevel').textContent=typeof rewardPreview!=='undefined'&&rewardPreview?'TEST':'R'+i;
  $('score').setAttribute('aria-label','Score '+score+'. Lifetime Destruction Rank '+i+'. Open rewards.')
 }
 function earnRank(n){
@@ -57,6 +58,11 @@ function earnRank(n){
 }
 function initRank(){
  loadRank();paintRank();
+ if(rewardPreview){
+  document.title='Rewards test • Tweak Bot';
+  document.body.classList.add('rewardPreview');
+  $('identity').querySelector('small').textContent='Test mode';
+ }
  window.addEventListener('pagehide',flushRank);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)flushRank()});
  window.addEventListener('storage',event=>{
@@ -69,14 +75,17 @@ function initRank(){
   if(choosing&&benchPage==='look')previewLook()
  })
 }
+function wearsPrize(look,r){
+ return r.kind==='trail'?Object.hasOwn(ephemeras,look.trail):look[r.kind]===r.key
+}
 function lockedRank(look){
- return ranks.find(r=>look[r.kind]===r.key&&lifetime<r.at)
+ return ranks.find(r=>lifetime<r.at&&wearsPrize(look,r))
 }
 function prizeIcon(el,r){
  if(r.kind==='suit')return portraitBot(el,{suit:r.key,cap:'orb',eyes:'classic'},1,true);
  iconKit(el,()=>{
   if(r.kind==='eyes')for(const side of [-1,1])customPupil('electric',side*20,0,0);
-  else if(r.kind==='trail')at(0,0,.72,fireDrop,1.08);
+  else if(r.kind==='trail')ephemeraIcon('orbit');
   else at(0,92,0,()=>topper(r.key,0),.94)
  })
 }
@@ -93,15 +102,15 @@ function showRanks(){
  $('rankNext').textContent=next?num(next.at-lifetime)+' to '+next.title:'All six rewards unlocked!';
  $('progressFill').style.width=rankPercent()+'%';
  $('runStats').textContent='This run '+num(score)+'   •   Best '+num(best);
- $('rankSave').textContent=saveFailed?'Storage unavailable. Progress may only last this visit.':'Saved in this browser on this device. Points are never spent.';
+ $('rankSave').textContent=rewardPreview?'Test mode • Separate score and outfit. Your regular save is untouched.':saveFailed?'Storage unavailable. Progress may only last this visit.':'Saved in this browser on this device. Points are never spent.';
  const list=$('rankList');list.replaceChildren();
  ranks.forEach((r,j)=>{
-  const b=document.createElement('button'),open=j<i,on=open&&equipped[r.kind]===r.key;
+  const b=document.createElement('button'),open=j<i,on=open&&wearsPrize(equipped,r);
   b.className='rankItem'+(open?' earned':j===i?' upcoming':'');
   b.style.setProperty('--accent',r.color);
   b.innerHTML='<canvas width="180" height="180" aria-hidden="true"></canvas><span><small>RANK '+(j+1)+' · '+compactNumber(r.at)+'</small><b>'+r.title+'</b><em>'+(open?(on?'Equipped ✓':'Unlocked · Try on'):'Preview ›')+'</em></span>';
   b.onclick=()=>{
-   benchTab('look');sample[r.kind]=r.key;previewLook()
+   benchTab('look');if(!wearsPrize(sample,r))sample[r.kind]=r.key;previewLook()
   };
   list.appendChild(b);prizeIcon(b.firstElementChild,r)
  })
@@ -154,36 +163,4 @@ function trophyChest(s){
  dot(0,4,20,rad(-4,1,23,'#462479',ink),s.bright,2);
  star(0,4,17,myth?'#60ffff':'#ffdf41');
  dot(0,4,4,'white')
-}
-function fireDrop(){
- path('M-24 -17Q-18 -10 -15 -11Q-18 -27 -5 -43Q-2 -20 15 -12L21 -23C52 41 -28 46 -24 -17Z',vgrad(-40,73,['#fd1846','#ff5500','#ffbe13']),ink,2);
- path('M-11 -6L-3 2 2 -19Q28 19 2 23Q-14 24 -11 -6Z','#ffef50');
- oval(2,14,6,8,'#ffffdc')
-}
-let emberBody,embers=[];
-function flameRibbon(){
- if(lessMotion?.matches||activeLook().trail!=='fire'){embers.length=0;return}
- if(emberBody!==chest){emberBody=chest;embers.length=0}
- const p=pos(chest),prev=embers.at(-1);
- if(!prev||time-prev.t>.018)embers.push({...p,t:time});
- while(embers.length>24||time-embers[0].t>.45)embers.shift();
- for(let i=1;i<embers.length;i++){
-  const a=embers[i-1],b=embers[i],u=1-(time-a.t)/.45;
-  const d=dist(a,b);
-  if(d>170||d<.85)continue;
-  const angle=Math.atan2(b.x-a.x,a.y-b.y)+Math.PI;
-  at(a.x,a.y,angle,()=>{
-   c.globalAlpha=u*.92;
-   line(0,0,0,d,'#ff5217',26);
-   line(0,0,0,d,'#ffdb37',12);
-   sprite('emberDrop',80,96,fireDrop)
-  },Math.sqrt(u)*(1.02+.14*Math.sin(i)));
-  if(i%2===0)dot(a.x+36*Math.cos(13*a.t),a.y-72*(1-u),u*6,'#ffe46d','#ff7314',2)
- }
-}
-function flamePreview(t){
- for(let i=0;i<8;i++){
-  const u=(t*1.25+i/8)%1;
-  at(-57-u*45,-60-u*128,-.4+u*.52,()=>{c.globalAlpha=1-u;sprite('emberDrop',80,96,fireDrop)},1.05-u*.72)
- }
 }

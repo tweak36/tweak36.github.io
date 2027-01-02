@@ -54,6 +54,7 @@ function dailyEvent(type,id){
  benchSave('daily.v1',{...dayBook,edition:3});refreshCounter()
 }
 function capLock(id){
+ if(typeof rewardPreview!=='undefined'&&rewardPreview)return '';
  const [,finds,days]=caps[id];
  if(finds>stamps.size)return 'Find '+finds+(finds===1?' experiment':' experiments')+'  ·  '+stamps.size+'/'+finds;
  if(days>dayBook.wins.length)return 'Finish '+days+(days===1?' daily set':' daily sets')+'  ·  '+dayBook.wins.length+'/'+days;
@@ -75,14 +76,18 @@ function loadBench(){
  }
  rollDay();refreshCounter();
  const look=benchRead('look.v1');
+ if(!look&&typeof rewardPreview!=='undefined'&&rewardPreview){
+  equipped={suit:8,cap:'fossil',eyes:'electric',trail:'orbit'}
+ }
  if(look){
-  if(look.trail==='fire')equipped.trail='fire';
+  if(look.trail==='fire')equipped.trail='orbit';
+  else if(typeof ephemeras!=='undefined'&&Object.hasOwn(ephemeras,look.trail))equipped.trail=look.trail;
   if(Number.isInteger(look.suit)&&suits[look.suit])equipped.suit=look.suit;
   if(Object.hasOwn(eyesList,look.eyes))equipped.eyes=look.eyes;
   if(Object.hasOwn(caps,look.cap)&&!capLock(look.cap))equipped.cap=look.cap;
   if(typeof ranks!=='undefined'){
    const defaults={suit:0,cap:'orb',eyes:'classic',trail:'off'};
-   for(const r of ranks)if(r.at>lifetime&&equipped[r.kind]===r.key)equipped[r.kind]=defaults[r.kind]
+   for(const r of ranks)if(r.at>lifetime&&wearsPrize(equipped,r))equipped[r.kind]=defaults[r.kind]
   }
  }
 }
@@ -111,7 +116,7 @@ function initBench(){
   else at(0,94,0,()=>topper(key,0),.9)
  }));
  make('trail','off','Off',el=>iconKit(el,()=>{dot(0,0,24,null,'#aecde5',6);line(-17,-17,17,17,'#aecde5',6)}));
- make('trail','fire','Flame',el=>iconKit(el,()=>at(0,0,.7,fireDrop)));
+ for(const [key,label] of Object.entries(ephemeras))make('trail',key,label,el=>iconKit(el,()=>ephemeraIcon(key)));
  $('equip').onclick=()=>{
   if(lockedRank(sample)){benchTab('rank');return}
   if(capLock(sample.cap)){benchTab(caps[sample.cap][2]?'daily':'log');return}
@@ -141,8 +146,8 @@ function previewLook(){
   b.classList.toggle('locked',busy);
   b.setAttribute('aria-label',b.textContent+(milestone?', locked until '+compactNumber(milestone.at)+' lifetime points':busy?', locked. '+capLock(id):''))
  }
- $('lookInfo').textContent=lock||(saveFailed?'Saved for this visit only':'Free preview • Cosmetic only');
- $('equip').textContent=prize?'See Rank':lock?(caps[sample.cap][2]?'See Daily':'See Log'):Object.keys(sample).every(k=>sample[k]===equipped[k])?'Equipped  ✓':'Equip & play';
+ $('lookInfo').textContent=lock||(saveFailed?'Saved for this visit only':rewardPreview?'All rewards unlocked • Separate test save':'Free preview • Cosmetic only');
+ $('equip').textContent=prize?'See Rank':lock?(caps[sample.cap][2]?'See Daily':'See Log'):Object.keys(sample).every(k=>sample[k]===equipped[k])?(rewardPreview?'Play':'Equipped  ✓'):'Equip & play';
  portraitBot($('model'),sample,performance.now()/1000)
 }
 function benchTab(tab){
